@@ -494,23 +494,13 @@ main > section:not(#projects) {
   width: 62%;
 }
 
-.collage-star,
-.collage-cherries {
+.collage-star {
   position: absolute;
   line-height: 1;
-}
-
-.collage-star {
   inset: auto auto 7% 6%;
   color: var(--red);
   font-size: clamp(1.15rem, 3vw, 2.25rem);
   transform: rotate(-12deg);
-}
-
-.collage-cherries {
-  inset: 13% 11% auto auto;
-  font: clamp(1.75rem, 4.5vw, 3.5rem)/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-  transform: rotate(12deg);
 }
 
 #projects {
