@@ -382,7 +382,7 @@ main, .nav-inner, footer {
 
 .contact {
   padding: clamp(1.45rem, 5vw, 3.5rem);
-  background: var(--sky);
+  background: #c8dff8;
   color: var(--text);
   border: 0;
   border-radius: 1.5rem;
@@ -466,6 +466,13 @@ main > section:not(#projects) {
   background: var(--sky);
 }
 
+.project-collage,
+.contact {
+  background-image:
+    repeating-linear-gradient(90deg, #fff8e759 0 14px, transparent 14px 31px, #274f7624 31px 33px, transparent 33px 44px),
+    repeating-linear-gradient(0deg, #fff8e759 0 14px, transparent 14px 31px, #274f7624 31px 33px, transparent 33px 44px);
+}
+
 .project-collage::before,
 .project-collage::after { content: none; }
 
@@ -485,6 +492,25 @@ main > section:not(#projects) {
 .collage-documents {
   inset: auto 6% 10% auto;
   width: 62%;
+}
+
+.collage-star,
+.collage-cherries {
+  position: absolute;
+  line-height: 1;
+}
+
+.collage-star {
+  inset: auto auto 7% 6%;
+  color: var(--red);
+  font-size: clamp(1.15rem, 3vw, 2.25rem);
+  transform: rotate(-12deg);
+}
+
+.collage-cherries {
+  inset: 13% 11% auto auto;
+  font: clamp(1.75rem, 4.5vw, 3.5rem)/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  transform: rotate(12deg);
 }
 
 #projects {
