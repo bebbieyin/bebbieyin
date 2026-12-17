@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Agent Expense Claim Workflow — Boon Yin Yin</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html#about">Boon Yin Yin</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html#projects">Work</a>
+      <a href="index.html#experience">Experience</a>
+      <a href="index.html#education">Education</a>
+      <a href="index.html#contact">Say hi</a>
+    </nav>
+  </div>
+</header>
+
+<main class="project-page" id="main" tabindex="-1">
+  <a class="project-back" href="index.html#projects"><span aria-hidden="true">←</span> All projects</a>
+
+  <article class="project-detail" id="expense-claim">
+    <div class="detail-layout">
+      <div class="detail-copy">
+        <h1>Multi-Agent Expense Claim Workflow</h1>
+        <p>Automates receipt extraction, policy checks, and duplicate detection. Reviewers can correct claims and see an audit trail.</p>
+        <div class="hero-links">
+          <a class="button" href="https://ca-expense-claim.greensand-b2c07ec4.eastus.azurecontainerapps.io/" target="_blank" rel="noopener">Open live demo <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="detail-media">
+        <div class="media-frame">
+          <img src="assets/images/expense-claim-workflow.png" width="670" height="660" alt="Expense claim submission form with fields for receipt, department, and amount">
+        </div>
+        <figcaption>
+          <span>Expense claim submission</span>
+          <a class="project-link" href="assets/images/expense-claim-workflow.png" target="_blank" rel="noopener" aria-label="Open full-size expense claim screenshot in a new tab">Open full size ↗</a>
+        </figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="project-detail" id="document-extraction" hidden>
+    <div class="detail-layout">
+      <div class="detail-copy">
+        <h1>Document Info Extraction</h1>
+        <p>Turns receipts and invoices into structured data through an API. Langfuse traces each extraction run for evaluation and monitoring.</p>
+        <div class="hero-links">
+          <a class="button" href="https://ca-docextract-62v503.greensand-b2c07ec4.eastus.azurecontainerapps.io/" target="_blank" rel="noopener">Open live demo <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="detail-media">
+        <div class="media-frame">
+          <img src="assets/images/doc-info-extraction.png" width="910" height="415" alt="Document Info Extraction upload screen with receipt and invoice options">
+        </div>
+        <figcaption>
+          <span>Receipt and invoice upload</span>
+          <a class="project-link" href="assets/images/doc-info-extraction.png" target="_blank" rel="noopener" aria-label="Open full-size document upload screenshot in a new tab">Open full size ↗</a>
+        </figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="project-detail" id="research-paper-rag" hidden>
+    <div class="detail-layout">
+      <div class="detail-copy">
+        <h1>Research Paper RAG</h1>
+        <p>Answers questions about research papers with source citations and confidence labels. Built with FastAPI and Pinecone and deployed on Google Cloud Run.</p>
+        <div class="hero-links">
+          <a class="button" href="https://github.com/bebbieyin/research-paper-rag" target="_blank" rel="noopener">View on GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="detail-media">
+        <div class="media-frame">
+          <img src="assets/images/research-paper-rag.png" width="1000" height="787" alt="Example API response with an answer, five cited passages, and a confidence label">
+        </div>
+        <figcaption>
+          <span>Example answer with source citations</span>
+          <a class="project-link" href="assets/images/research-paper-rag.png" target="_blank" rel="noopener" aria-label="Open full-size API response screenshot in a new tab">Open full size ↗</a>
+        </figcaption>
+      </figure>
+    </div>
+  </article>
+</main>
+
+<footer class="project-footer">
+  <p>&copy; 2026 Boon Yin Yin</p>
+</footer>
+
+<script>
+  const projectId = new URLSearchParams(location.search).get("id");
+  const selected = document.getElementById(projectId ?? "");
+  if (selected?.classList.contains("project-detail")) {
+    for (const project of document.querySelectorAll(".project-detail")) {
+      project.hidden = project !== selected;
+    }
+    document.title = `${selected.querySelector("h1").textContent} — Boon Yin Yin`;
+  }
+</script>
+</body>
+</html>
