@@ -12,7 +12,8 @@
   <div class="nav-inner">
     <a class="brand" href="index.html#about">Boon Yin Yin</a>
     <nav aria-label="Main navigation">
-      <a href="index.html#projects">Work</a>
+      <a href="index.html#projects">Projects</a>
+      <a href="index.html#blog">Blog</a>
       <a href="index.html#experience">Experience</a>
       <a href="index.html#education">Education</a>
       <a href="index.html#contact">Say hi</a>
@@ -21,7 +22,7 @@
 </header>
 
 <main class="project-page" id="main" tabindex="-1">
-  <a class="project-back" href="index.html#projects"><span aria-hidden="true">←</span> All projects</a>
+  <a class="section-back" href="index.html#projects"><span aria-hidden="true">←</span> All projects</a>
 
   <article class="project-detail" id="expense-claim">
     <div class="detail-layout">
@@ -30,6 +31,7 @@
         <p>Automates receipt extraction, policy checks, and duplicate detection. Reviewers can correct claims and see an audit trail.</p>
         <div class="hero-links">
           <a class="button" href="https://ca-expense-claim.greensand-b2c07ec4.eastus.azurecontainerapps.io/" target="_blank" rel="noopener">Open live demo <span aria-hidden="true">↗</span></a>
+          <a class="button" href="https://github.com/bebbieyin/expense-claim-agent" target="_blank" rel="noopener">Open in GitHub <span aria-hidden="true">↗</span></a>
         </div>
       </div>
       <figure class="detail-media">
@@ -42,6 +44,56 @@
         </figcaption>
       </figure>
     </div>
+
+    <section class="detail-method" aria-labelledby="expense-screens-title">
+      <h2 id="expense-screens-title">Inside the app</h2>
+      <ul class="detail-features">
+        <li>Six agents handle each claim: receipt extraction, validation, policy, duplicates, decision and explanation.</li>
+        <li>Checks receipts against the claim and category spending limits.</li>
+        <li>Sends low-confidence or mismatched claims to a human reviewer.</li>
+        <li>Reviewers can correct receipt fields and re-run validation.</li>
+        <li>Separate employee and reviewer views, with a full audit trail and Langfuse traces.</li>
+      </ul>
+      <div class="featured-projects detail-screenshots">
+        <figure class="detail-media">
+          <a href="assets/images/expense-claim-agent-trail.png" target="_blank" rel="noopener" aria-label="Open full-size agent review trail screenshot">
+            <img src="assets/images/expense-claim-agent-trail.png" width="1028" height="553" loading="lazy" alt="Agent review trail listing the receipt extraction, claim validation, policy compliance, duplicate check, decision and explanation agents">
+          </a>
+          <figcaption>Agent review trail</figcaption>
+        </figure>
+        <figure class="detail-media">
+          <a href="assets/images/expense-claim-policy.png" target="_blank" rel="noopener" aria-label="Open full-size expense policy screenshot">
+            <img src="assets/images/expense-claim-policy.png" width="1028" height="368" loading="lazy" alt="Expense policy table with spending limits for meals, transport, office supplies and medical claims">
+          </a>
+          <figcaption>Expense policy limits</figcaption>
+        </figure>
+        <figure class="detail-media">
+          <a href="assets/images/expense-claim-validation.png" target="_blank" rel="noopener" aria-label="Open full-size validation results screenshot">
+            <img src="assets/images/expense-claim-validation.png" width="1028" height="776" loading="lazy" alt="Validation, policy and duplicate check results, all passed, with the final approved decision">
+          </a>
+          <figcaption>Validation and policy checks</figcaption>
+        </figure>
+        <figure class="detail-media">
+          <a href="assets/images/expense-claim-receipt-review.png" target="_blank" rel="noopener" aria-label="Open full-size receipt review screenshot">
+            <img src="assets/images/expense-claim-receipt-review.png" width="1028" height="950" loading="lazy" alt="AI-extracted receipt fields with a form for reviewers to correct them and re-run validation">
+          </a>
+          <figcaption>Reviewer correction of receipt fields</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="detail-method" aria-labelledby="expense-tracing-title">
+      <h2 id="expense-tracing-title">Tracing every decision</h2>
+      <p>When AI approves or rejects a claim, reviewers need to see why. Each claim review gets its own trace ID. The app sends that ID with the receipt to the <a href="project.html?id=document-extraction">extraction service</a>, which logs the AI call in Langfuse under the same ID.</p>
+      <p>The claim's audit trail links straight to that trace. One click shows each step, from OCR to the model call, with its input, output, time taken and cost.</p>
+      <p>The original AI extraction is never overwritten. Reviewer corrections are saved separately, with who made them and when. This keeps the audit trail intact and builds labelled data for testing future prompts.</p>
+      <figure class="detail-media model-diagram">
+        <a href="assets/images/expense-claim-langfuse-trace.png" target="_blank" rel="noopener" aria-label="Open full-size Langfuse trace screenshot">
+          <img src="assets/images/expense-claim-langfuse-trace.png" width="1600" height="738" loading="lazy" alt="Langfuse trace for one claim review, showing the OCR, extraction and OpenAI steps with time and cost, the claim details as input, and a rejected decision because the meal claim exceeded the policy limit">
+        </a>
+        <figcaption>Langfuse trace for one claim review</figcaption>
+      </figure>
+    </section>
   </article>
 
   <article class="project-detail" id="document-extraction" hidden>
@@ -63,6 +115,89 @@
         </figcaption>
       </figure>
     </div>
+
+    <section class="detail-method" aria-labelledby="extraction-method-title">
+      <h2 id="extraction-method-title">How it works</h2>
+      <figure class="detail-media model-diagram">
+        <a href="assets/images/doc-info-extraction-flow.png" target="_blank" rel="noopener" aria-label="Open full-size flowchart">
+          <img src="assets/images/doc-info-extraction-flow.png" width="1600" height="1024" loading="lazy" alt="Document extraction in four steps. Upload a photo or PDF. Extract text with OCR using Azure AI Vision. Extract relevant fields such as merchant, date and total with Azure OpenAI. Show the result and confidence score, then save the result and original file. NuExtract3 can do both extraction steps together. Langfuse logs runs and stores prompt versions.">
+        </a>
+        <figcaption>From upload to saved data</figcaption>
+      </figure>
+      <p><strong>Two steps.</strong> <strong>Azure AI Vision</strong> extracts text with OCR. A prompt guides <strong>Azure OpenAI</strong> to extract the relevant fields, and a schema keeps the output format consistent.</p>
+      <p><strong>Swappable models.</strong> The OCR and extraction models are picked by a setting, not hard-coded. I also tested <strong>NuExtract3</strong>, an open model that reads fields straight from the image in one step. It runs on a cloud GPU through <strong>Modal</strong>. A mock option runs the app locally with no cloud keys.</p>
+      <p><strong>Built for other apps.</strong> The <a href="project.html?id=expense-claim">expense claim workflow</a> calls the <code>/extract</code> endpoint with an API key. It passes its own trace ID and name, so each call shows up in <strong>Langfuse</strong> under the claim it belongs to.</p>
+      <div class="featured-projects detail-screenshots">
+        <figure class="detail-media">
+          <a href="assets/images/doc-info-extraction-api.png" target="_blank" rel="noopener" aria-label="Open full-size API documentation screenshot">
+            <img src="assets/images/doc-info-extraction-api.png" width="1440" height="592" loading="lazy" alt="API documentation for the POST /extract endpoint, describing the source, deployment and trace ID fields and the x-api-key header">
+          </a>
+          <figcaption>API documentation for the extract endpoint</figcaption>
+        </figure>
+        <figure class="detail-media">
+          <a href="assets/images/expense-claim-langfuse-trace.png" target="_blank" rel="noopener" aria-label="Open full-size Langfuse trace screenshot">
+            <img src="assets/images/expense-claim-langfuse-trace.png" width="1600" height="738" loading="lazy" alt="Langfuse trace for one call from the expense claim app, showing the receipt OCR step and the extraction step with its OpenAI call, each with time and cost">
+          </a>
+          <figcaption>Langfuse trace for one call, with time and cost per step</figcaption>
+        </figure>
+      </div>
+      <p><strong>Hosting.</strong> The app runs in Docker on <strong>Azure Container Apps</strong>. <strong>Terraform</strong> sets up the OCR and OpenAI services, Postgres, Blob Storage and the container registry. Pytest, Ruff and Bandit cover tests, linting and security checks.</p>
+    </section>
+
+    <section class="detail-method" aria-labelledby="extraction-screens-title">
+      <h2 id="extraction-screens-title">Inside the app</h2>
+      <ul class="detail-features">
+        <li>Reads receipts and invoices from photos or PDFs. For a PDF, it reads the first page.</li>
+        <li>Receipts: merchant, address, date, total and currency. Invoices also get the customer, billing address and invoice number.</li>
+        <li>Every result shows a confidence score and how long it took.</li>
+        <li>The same extraction runs behind the web page and the <code>/extract</code> API.</li>
+        <li>Each result is saved to <strong>Postgres</strong>, with the original file in <strong>Azure Blob Storage</strong> and a link to its <strong>Langfuse</strong> trace.</li>
+      </ul>
+      <div class="featured-projects detail-screenshots">
+        <figure class="detail-media">
+          <a href="assets/images/doc-info-extraction-receipt.png" target="_blank" rel="noopener" aria-label="Open full-size receipt result screenshot">
+            <img src="assets/images/doc-info-extraction-receipt.png" width="1440" height="827" loading="lazy" alt="A scanned receipt next to its extracted merchant, address, date, currency, 78% confidence and a total of MYR 436.20">
+          </a>
+          <figcaption>Receipt result (SROIE sample)</figcaption>
+        </figure>
+        <figure class="detail-media">
+          <a href="assets/images/doc-info-extraction-invoice.png" target="_blank" rel="noopener" aria-label="Open full-size invoice result screenshot">
+            <img src="assets/images/doc-info-extraction-invoice.png" width="1440" height="827" loading="lazy" alt="A synthetic invoice next to its extracted seller, customer, addresses, invoice number, date, currency, 88% confidence and a total of USD 362.27">
+          </a>
+          <figcaption>Invoice result (synthetic sample)</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="detail-method" aria-labelledby="extraction-testing-title">
+      <h2 id="extraction-testing-title">How I tested it</h2>
+      <p>I tested each prompt version on 347 labelled receipts from <strong>SROIE</strong>, a public receipt dataset. The model pulls out four fields: merchant name, address, date and total.</p>
+      <p>OCR runs once and its text is frozen in <strong>Langfuse</strong>. Every prompt version then reads exactly the same text, so a change in score comes from the prompt, not from OCR noise.</p>
+      <p>Each answer is compared with the correct one in two ways: word overlap (F1) and character-level similarity (normalized edit distance). Both are scored per field, so I can see which field a prompt struggles with. Invoices follow the same setup, using datasets such as DocILE.</p>
+      <p>Langfuse lines up the runs side by side, with the average score for each field, so I can compare models and prompt versions at a glance.</p>
+      <figure class="detail-media model-diagram">
+        <a href="assets/images/doc-info-extraction-langfuse-experiments.png" target="_blank" rel="noopener" aria-label="Open full-size Langfuse experiments screenshot">
+          <img src="assets/images/doc-info-extraction-langfuse-experiments.png" width="1618" height="605" loading="lazy" alt="Langfuse experiments view for the sroie/all-347 dataset, comparing four experiment runs by average latency and by F1 and edit-distance scores for merchant name, merchant address and overall">
+        </a>
+        <figcaption>Experiment runs on the SROIE receipts, compared in Langfuse</figcaption>
+      </figure>
+      <p><strong>Result.</strong> On the full set, <strong>NuExtract3</strong> beat <strong>Azure OpenAI</strong> on every field except the total, where they tied. The other two runs were smaller tests (96 and 9 receipts), so they are not in the table.</p>
+      <table class="results-table">
+        <caption>Scores from 0 to 1, where 1.00 is a perfect match. Azure OpenAI ran on 344 receipts and NuExtract3 on 347.</caption>
+        <thead>
+          <tr><th scope="col">Field (F1)</th><th scope="col">Azure OpenAI</th><th scope="col">NuExtract3</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Merchant name</th><td>0.91</td><td>0.93</td></tr>
+          <tr><th scope="row">Merchant address</th><td>0.91</td><td>0.95</td></tr>
+          <tr><th scope="row">Date</th><td>0.93</td><td>0.95</td></tr>
+          <tr><th scope="row">Total</th><td>0.80</td><td>0.80</td></tr>
+          <tr><th scope="row">Overall F1</th><td>0.89</td><td>0.91</td></tr>
+          <tr><th scope="row">Overall edit-distance similarity</th><td>0.94</td><td>0.96</td></tr>
+        </tbody>
+      </table>
+      <p>Prompts are versioned in Langfuse. When a version scores better, I label it for production, and the live service picks it up with no code change.</p>
+    </section>
   </article>
 
   <article class="project-detail" id="research-paper-rag" hidden>
@@ -71,7 +206,7 @@
         <h1>Research Paper RAG</h1>
         <p>Answers questions about research papers with source citations and confidence labels. Built with FastAPI and Pinecone and deployed on Google Cloud Run.</p>
         <div class="hero-links">
-          <a class="button" href="https://github.com/bebbieyin/research-paper-rag" target="_blank" rel="noopener">View on GitHub <span aria-hidden="true">↗</span></a>
+          <a class="button" href="https://github.com/bebbieyin/research-paper-rag" target="_blank" rel="noopener">Open in GitHub <span aria-hidden="true">↗</span></a>
         </div>
       </div>
       <figure class="detail-media">
@@ -84,6 +219,444 @@
         </figcaption>
       </figure>
     </div>
+
+    <section class="detail-method" aria-labelledby="rag-method-title">
+      <h2 id="rag-method-title">How it works</h2>
+      <p>I built this for myself while researching a project. AI chat tools are great for background research, but they pull answers from everywhere. Often I only wanted answers from a small set of papers I had already picked because they were credible and on topic. I also needed to check every claim, because language models can make things up. So the app uses retrieval-augmented generation (RAG): it first finds the relevant passages in my chosen papers, then asks the model to answer from those passages only. Every answer shows the file and page it came from, so I can check it before I use it.</p>
+      <figure class="detail-media model-diagram">
+        <a href="assets/images/research-paper-rag-flow.png" target="_blank" rel="noopener" aria-label="Open full-size workflow diagram">
+          <img src="assets/images/research-paper-rag-flow.png" width="1600" height="1366" loading="lazy" alt="Research Paper RAG workflow in two parts. Indexing runs as a Cloud Run job when papers change: 1, sync the PDFs to Cloud Storage; 2, split each page into overlapping chunks with PyMuPDF and LangChain; 3, turn each chunk into a vector with a Hugging Face embedding model; 4, store each vector in Pinecone with its file name, page and chunk number. Answering runs for every question through POST /ask on FastAPI, hosted on Cloud Run: 5, find similar chunks in Pinecone; 6, rerank them with Pinecone Rerank and keep the top 5; 7, a Hugging Face chat model answers from those chunks only, or says it is unsure; 8, the app adds the sources and a high, medium or low confidence label. Citations come from the app, not the model, so every citation points to a real passage.">
+        </a>
+        <figcaption>From PDF to cited answer</figcaption>
+      </figure>
+    </section>
+
+    <section class="detail-method" aria-labelledby="rag-pipeline-title">
+      <h2 id="rag-pipeline-title">How I built the pipeline</h2>
+      <p>I built and checked each step in a Jupyter notebook first, then moved the same code into a FastAPI service. Every model and setting is an environment variable, so I can swap a model or tune retrieval without changing code.</p>
+      <table class="results-table">
+        <thead>
+          <tr><th scope="col">Part</th><th scope="col">What I use</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Embedding model</th><td>BAAI/bge-m3 (1,024 dimensions)</td></tr>
+          <tr><th scope="row">Chat model</th><td>DeepSeek-V4-Pro via Hugging Face</td></tr>
+          <tr><th scope="row">Reranker</th><td>Pinecone hosted reranker</td></tr>
+          <tr><th scope="row">Vector database</th><td>Pinecone serverless, cosine similarity</td></tr>
+          <tr><th scope="row">Chunks</th><td>900 characters, 150 overlap</td></tr>
+          <tr><th scope="row">Retrieval</th><td>Top 20 by vector search, best 5 after reranking</td></tr>
+          <tr><th scope="row">Answer</th><td>Up to 700 tokens, sampling off</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Chunking.</strong> LangChain splits each page at paragraph breaks first, then lines, then sentences. Chunks are about 900 characters, with 150 characters of overlap, so text cut at the edge of one chunk still has its context in the next. Each chunk gets a fixed ID built from its file, page, chunk number and opening text, so re-running the job on the same papers updates entries instead of adding copies. In my first test, 5 papers (109 pages) became 620 chunks.</p>
+      <p><strong>Embeddings: BAAI/bge-m3.</strong> An open embedding model that turns each chunk into 1,024 numbers. It reads inputs of up to 8,192 tokens and supports more than 100 languages. It runs inside the app, so there is no per-call API fee. The Pinecone index is named after the model, because vectors from different embedding models can't be mixed.</p>
+      <p><strong>Two-stage retrieval.</strong> Vector search (cosine similarity) is fast but rough, so it only builds a shortlist of 20 chunks. Pinecone's hosted <strong>reranker</strong> then reads the question and each chunk together and keeps the best 5. Its scores also set the confidence label. If the reranker fails, the app falls back to the vector search order.</p>
+      <p><strong>Chat model: DeepSeek-V4-Pro.</strong> An open-weight mixture-of-experts model from DeepSeek, with 1.6 trillion parameters (49 billion active per token) and a one-million-token context window. I call it through <strong>Hugging Face Inference Providers</strong> with automatic routing, which sends each request to a provider serving the model and retries on another if one fails.</p>
+      <p><strong>Structured, repeatable answers.</strong> The model must return JSON that matches a <strong>Pydantic</strong> schema, in up to 700 tokens. Random sampling is turned off, so the same question gets a consistent answer. The prompt tells it to use only the retrieved context and to say it is unsure when that isn't enough.</p>
+      <p><strong>Production setup.</strong> <strong>FastAPI</strong> runs each question in a worker thread, so a slow model call doesn't block other requests. If any part of the pipeline fails, the API returns a clear 503 error. The API and the indexing job run separately on <strong>Google Cloud Run</strong>, and the API scales to zero when idle. API keys live in Secret Manager. GitHub Actions run Ruff, Bandit, pytest and commit checks, and semantic-release handles versioning.</p>
+    </section>
+
+    <section class="detail-method" aria-labelledby="rag-confidence-title">
+      <h2 id="rag-confidence-title">Confidence labels</h2>
+      <p>Every answer has a confidence label. It is based on the reranker scores, not on the model's own opinion, so it shows how well the papers actually support the answer. Scores run from 0 to 1.</p>
+      <ul class="detail-features">
+        <li><strong>High:</strong> the best passage scores 0.75 or more, and at least two passages score 0.50 or more.</li>
+        <li><strong>Medium:</strong> the best passage scores 0.45 or more.</li>
+        <li><strong>Low:</strong> the passages are weak matches, or the model says it is unsure.</li>
+      </ul>
+    </section>
+
+    <section class="detail-method" aria-labelledby="rag-compare-title">
+      <h2 id="rag-compare-title">Before and after RAG</h2>
+      <p>To see what RAG changes, I asked the same model the same question twice: “What are the categories of attentional models?”</p>
+      <div class="answer-compare">
+        <div>
+          <h3>Model only</h3>
+          <p>A general psychology answer: spatial vs feature-based, overt vs covert, bottom-up vs top-down, focused vs divided, and sustained attention. Reasonable, but it doesn't match how my papers frame the topic, and there is nothing to check it against.</p>
+        </div>
+        <div class="answer-rag">
+          <h3>With RAG</h3>
+          <p>The split used in the indexed saliency paper: task-agnostic methods (bottom-up saliency) and task-specific methods, plus the main types of classic saliency models. Both points cite the exact pages they came from.</p>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <article class="project-detail" id="rumahwatch" hidden>
+    <div class="detail-layout">
+      <div class="detail-copy">
+        <h1>RumahWatch</h1>
+        <p>Helps first-home buyers in Malaysia find affordable housing open for applications, with map filters, scheme guides, and Telegram alerts.</p>
+        <div class="hero-links">
+          <a class="button" href="https://rumahwatch.com/" target="_blank" rel="noopener">Visit website <span aria-hidden="true">↗</span></a>
+          <a class="button" href="https://github.com/bebbieyin/affordable-housing-tracker" target="_blank" rel="noopener">Open in GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="detail-media">
+        <div class="media-frame">
+          <img src="assets/images/rumahwatch-map.png" width="1220" height="500" loading="lazy" alt="RumahWatch map of the Klang Valley with pins for open affordable housing projects">
+        </div>
+        <figcaption>
+          <span>Open projects on the map</span>
+          <a class="project-link" href="assets/images/rumahwatch-map.png" target="_blank" rel="noopener" aria-label="Open full-size RumahWatch map screenshot in a new tab">Open full size ↗</a>
+        </figcaption>
+      </figure>
+    </div>
+
+    <section class="detail-method" aria-labelledby="rumahwatch-method-title">
+      <h2 id="rumahwatch-method-title">How it works</h2>
+      <p>Affordable housing schemes in Malaysia each have their own rules and application portal. RumahWatch brings four of them into one place: Rumah Selangorku (including Komersial Mampu Milik), Residensi Wilayah (formerly RUMAWIP), PR1MA Central Region and Residensi Madani.</p>
+      <figure class="detail-media model-diagram">
+        <a href="assets/images/rumahwatch-architecture.png" target="_blank" rel="noopener" aria-label="Open full-size architecture diagram">
+          <img src="assets/images/rumahwatch-architecture.png" width="1586" height="992" loading="lazy" alt="RumahWatch architecture in four steps. Official housing portals are fetched by a daily timer and Python collectors, which compare observations. Results are saved to Azure SQL, published as a snapshot to Blob Storage and served by a Python HTTP API. The React dashboard reads the snapshot, and the Telegram Bot API sends alerts to subscribers and run reports to the developer.">
+        </a>
+        <figcaption>System architecture</figcaption>
+      </figure>
+      <p><strong>Daily collection.</strong> Every morning at 9:00 MYT, Python collectors check each official portal for project facts such as price, size, location and application status. Each run is compared with the last, so the app keeps a history and spots new openings and price or date changes.</p>
+      <p><strong>Only confirmed listings.</strong> A project appears only after a successful check shows it is open for application. If a check fails, the project is hidden until the next successful one. Details a portal doesn’t publish are shown as “Not provided” rather than guessed.</p>
+      <p><strong>Alerts.</strong> A Telegram channel announces new openings and project changes, with links back to RumahWatch. I also get a run report after each collection.</p>
+      <p><strong>Low-cost hosting.</strong> One Azure Function App runs the daily timer, collectors, API and Telegram delivery. After each run, a snapshot of open projects is saved to Blob Storage, so the website reads that file instead of waking the database. Azure SQL runs on the free tier and pauses when idle. Terraform manages the Azure resources, and GitHub Actions runs the checks and deploys.</p>
+    </section>
+
+    <section class="detail-method" aria-labelledby="rumahwatch-screens-title">
+      <h2 id="rumahwatch-screens-title">Inside the app</h2>
+      <div class="featured-projects detail-screenshots">
+        <figure class="detail-media detail-screenshot-wide">
+          <a href="assets/images/rumahwatch-list.png" target="_blank" rel="noopener" aria-label="Open full-size home list screenshot">
+            <img src="assets/images/rumahwatch-list.png" width="2454" height="1530" loading="lazy" alt="RumahWatch home page listing open affordable housing projects, with search, housing scheme, state and area filters, a list and map toggle, and project cards showing scheme, area and starting price">
+          </a>
+          <figcaption>Search, filter by scheme, state or area, and switch between list and map</figcaption>
+        </figure>
+        <figure class="detail-media">
+          <a href="assets/images/rumahwatch-details.png" target="_blank" rel="noopener" aria-label="Open full-size project details screenshot">
+            <img src="assets/images/rumahwatch-details.png" width="1030" height="1431" loading="lazy" alt="Project details for Residensi Tepian Tasik (Lake Side Homes) in Bandar Tun Razak, Kuala Lumpur, with developer, official price, size, units, application status, application dates and expected completion">
+          </a>
+          <figcaption>Project details</figcaption>
+        </figure>
+        <figure class="detail-media">
+          <a href="assets/images/rumahwatch-telegram.png" target="_blank" rel="noopener" aria-label="Open full-size Telegram alert screenshot">
+            <img src="assets/images/rumahwatch-telegram.png" width="591" height="870" loading="lazy" alt="Telegram alert for Residensi Madani Melur in Presint 19, Putrajaya, showing the application deadline changed from 2026-11-24 to 2028-11-19, with links to RumahWatch and the official portal">
+          </a>
+          <figcaption>Telegram alert when a project changes</figcaption>
+        </figure>
+      </div>
+    </section>
+  </article>
+
+  <article class="project-detail" id="music-recommender" hidden>
+    <div class="detail-layout">
+      <div class="detail-copy">
+        <h1>Music Recommender</h1>
+        <p>Gotchu MRS is a Django app for discovering music by song, artist, or genre. It uses Spotify audio features and listening history to explore how to recommend tracks.</p>
+        <div class="hero-links">
+          <a class="button" href="assets/reports/music-classification-and-recommendation-system.pdf" target="_blank" rel="noopener">Read report (PDF) <span aria-hidden="true">↗</span></a>
+          <a class="button" href="https://github.com/bebbieyin/music-recommender-with-spotifyAPI" target="_blank" rel="noopener">Open model code in GitHub <span aria-hidden="true">↗</span></a>
+          <a class="button" href="https://github.com/bebbieyin/music-recommender-live" target="_blank" rel="noopener">Open web app in GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="detail-media">
+        <div class="media-frame">
+          <img src="assets/images/music-recommender-home.png" width="1440" height="700" loading="lazy" alt="Gotchu MRS homepage with Song, Artist, and Genre search options">
+        </div>
+        <figcaption>
+          <span>Gotchu MRS homepage</span>
+          <a class="project-link" href="assets/images/music-recommender-home.png" target="_blank" rel="noopener" aria-label="Open full-size Gotchu MRS homepage screenshot">Open full size ↗</a>
+        </figcaption>
+      </figure>
+    </div>
+
+    <section class="detail-method" aria-labelledby="music-method-title">
+      <h2 id="music-method-title">How it works</h2>
+      <p>Each song is described by Spotify audio features: danceability, energy, valence (how happy it sounds), tempo, loudness, acousticness, instrumentalness, speechiness, liveness, key, mode and time signature. I scaled every feature to 0–1 so no single one outweighs the others.</p>
+      <p>For genre recommendation, I used over 7,500 Spotify songs and classified them into seven genres: Pop, Rock, Country, R&amp;B, Jazz, EDM and Hip-Hop. Random Forest reached 71% accuracy, the highest among the supervised models I tested. When a user searches by genre, the app pulls Spotify songs that fit that genre's feature range, and the model keeps only the ones it predicts as that genre.</p>
+      <p><strong>Content-based filtering</strong> recommends songs that sound like the one you picked. It only looks at the songs themselves, so it works even for new users with no history. I scored candidate tracks by the distance between their audio features and the selected song's, then kept the 15 closest.</p>
+      <p><strong>Collaborative filtering</strong> recommends what people with similar taste listen to, even when it sounds different. I built a user–track matrix from Spotify listening history (top tracks, saved tracks, recent plays and playlists) and trained an ALS (alternating least squares) model to learn hidden taste patterns and find similar listeners.</p>
+      <p>For personalized picks, users log in with their Spotify account. I then combined both methods: songs from similar listeners, narrowed down to the ones that sound closest to your own tracks.</p>
+      <div class="featured-projects detail-screenshots">
+        <figure class="detail-media">
+          <a href="assets/images/music-recommender-track.png" target="_blank" rel="noopener" aria-label="Open full-size search screenshot">
+            <img src="assets/images/music-recommender-track.png" width="1440" height="700" loading="lazy" alt="Gotchu MRS search with Song, Artist, and Genre options">
+          </a>
+          <figcaption>Search by song, artist or genre</figcaption>
+        </figure>
+        <figure class="detail-media">
+          <a href="assets/images/music-recommender-results.png" target="_blank" rel="noopener" aria-label="Open full-size sample results screenshot">
+            <img src="assets/images/music-recommender-results.png" width="1440" height="1530" loading="lazy" alt="Gotchu MRS results page listing 15 recommended tracks for Blinding Lights by The Weeknd, shown with sample data">
+          </a>
+          <figcaption>Recommendation results</figcaption>
+        </figure>
+      </div>
+    </section>
+  </article>
+
+  <article class="project-detail" id="salient-text-detection" hidden>
+    <div class="detail-layout">
+      <div class="detail-copy">
+        <h1>Salient Guided Text Detection</h1>
+        <p>Dissertation for my Master’s: a model that finds text in e-commerce product images by first predicting where shoppers look. It reached an F1 score of 0.8474 on the SalECI dataset and was published at IEEE ICIP 2024.</p>
+        <div class="hero-links">
+          <a class="button" href="https://doi.org/10.1109/ICIP51287.2024.10647436" target="_blank" rel="noopener">Read the paper <span aria-hidden="true">↗</span></a>
+          <a class="button" href="https://github.com/bebbieyin/SalientTextDet" target="_blank" rel="noopener">Open in GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="detail-media">
+        <div class="media-frame">
+          <img src="assets/images/salient-text-bottle-text.jpg" width="720" height="720" loading="lazy" alt="Drink bottle ad with the model's detected text highlighted on the top banner, price tag and bottle label">
+        </div>
+        <figcaption>
+          <span>Text detected by the model</span>
+          <a class="project-link" href="assets/images/salient-text-bottle-text.jpg" target="_blank" rel="noopener" aria-label="Open full-size detected text image in a new tab">Open full size ↗</a>
+        </figcaption>
+      </figure>
+    </div>
+
+    <section class="detail-method" aria-labelledby="salient-method-title">
+      <h2 id="salient-method-title">How it works</h2>
+      <p>Most text detectors are built for street scenes, where text is sparse and stands apart from the background. Product images are busier: text sits on top of logos, graphics and bright colors. But shoppers’ eyes tend to land on that text. My model, SalTextDet, uses this. It predicts where people look and uses that map to guide text detection.</p>
+      <figure class="detail-media model-diagram">
+        <a href="assets/images/salient-text-model.png" target="_blank" rel="noopener" aria-label="Open full-size model diagram">
+          <img src="assets/images/salient-text-model.png" width="1441" height="567" loading="lazy" alt="SalTextDet model diagram. A product image goes through a Swin Transformer for high-level features and a low-level feature branch. Both feed a saliency head, and the high-level features also feed a text head. The text probability map is multiplied by the saliency map to give the output text map.">
+        </a>
+        <figcaption>SalTextDet model (Fig. 2 in the paper)</figcaption>
+      </figure>
+      <p><strong>High-level features.</strong> A Swin Transformer with a feature pyramid network (FPN) reads the image at five scales. I upsampled them and joined them into one feature map.</p>
+      <p><strong>Low-level features.</strong> 13 hand-crafted maps capture what catches the eye: superpixel regions, HSV and CIELAB color, and Gabor filters for horizontal and vertical edges, which are common in text.</p>
+      <p><strong>Saliency and text heads.</strong> The saliency head predicts where people look from both feature sets. The text head predicts how likely each pixel is to be text. Multiplying the two maps raises the score where text and attention overlap. Both heads are trained together.</p>
+      <p>I trained the model from scratch on 871 SalECI images and tested it on 101. The original text labels came from another detector and had errors, so I relabeled them by hand. SalTextDet beat five recent text detectors; the next best, DRRG, scored 0.7917 F1. Adding the saliency map alone raised F1 by about 2 points.</p>
+
+      <h3>Sample results</h3>
+      <div class="sample-results">
+        <div class="sample-labels" aria-hidden="true"><span>Product image</span><span>Where shoppers look</span><span>Detected text</span></div>
+        <div class="sample-row">
+          <img src="assets/images/salient-text-bottle.jpg" width="720" height="720" loading="lazy" alt="Drink bottle ad with a promotional banner and price tag">
+          <img src="assets/images/salient-text-bottle-saliency.jpg" width="720" height="720" loading="lazy" alt="Predicted attention on the bottle label, price tag and top banner">
+          <img src="assets/images/salient-text-bottle-text.jpg" width="720" height="720" loading="lazy" alt="Detected text on the top banner, price tag and bottle label">
+        </div>
+        <div class="sample-row">
+          <img src="assets/images/salient-text-skincare.jpg" width="720" height="720" loading="lazy" alt="Skincare product set with a headline and three feature labels">
+          <img src="assets/images/salient-text-skincare-saliency.jpg" width="720" height="720" loading="lazy" alt="Predicted attention on the headline, the center bottles and the feature labels">
+          <img src="assets/images/salient-text-skincare-text.jpg" width="720" height="720" loading="lazy" alt="Detected text on the headline, bottle labels and feature labels">
+        </div>
+        <div class="sample-row">
+          <img src="assets/images/salient-text-paint.jpg" width="720" height="720" loading="lazy" alt="Two gold paint tins on gold fabric">
+          <img src="assets/images/salient-text-paint-saliency.jpg" width="720" height="720" loading="lazy" alt="Predicted attention along the labels of both paint tins">
+          <img src="assets/images/salient-text-paint-text.jpg" width="720" height="720" loading="lazy" alt="Detected text on the Gold Paint label and the second tin's label">
+        </div>
+      </div>
+      <p class="sample-note">Model outputs on test images from the paper. Areas outside each prediction are dimmed. Product images are from the SalECI dataset (Jiang et al., CVPR 2022).</p>
+    </section>
+  </article>
+
+  <article class="project-detail" id="bank-statement-analyzer" hidden>
+    <div class="detail-layout">
+      <div class="detail-copy">
+        <h1>Bank Statement Analyzer</h1>
+        <p>At AI Lens, I worked on a system that turns PDF bank statements into structured transaction data for fraud review and small-business lending.</p>
+        <div class="hero-links">
+          <a class="button" href="https://arxiv.org/html/2510.16066v3" target="_blank" rel="noopener">Read the underwriting paper <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="detail-media">
+        <div class="media-frame">
+          <img src="assets/images/bank-statement-transactions.png" width="1440" height="650" loading="lazy" alt="A sample bank statement next to its extracted transaction table with dates, debits, credits, and running balances">
+        </div>
+        <figcaption>
+          <span>Transaction review with synthetic data</span>
+          <a class="project-link" href="assets/images/bank-statement-transactions.png" target="_blank" rel="noopener" aria-label="Open full-size transaction review screenshot">Open full size ↗</a>
+        </figcaption>
+      </figure>
+    </div>
+
+    <section class="detail-method" aria-labelledby="statement-method-title">
+      <h2 id="statement-method-title">How it works</h2>
+      <p>Optical character recognition (OCR) and layout analysis turn statement tables into records with dates, descriptions, debits, credits, and balances. The analyzer cross-checks account details across statements and flags potentially tampered documents for manual review.</p>
+      <p>The extracted transactions show how money moves in and out of a business. Those cash-flow patterns feed a credit scorecard that helps lenders assess small businesses with limited credit history.</p>
+      <p>Automating bank statement processing reduced manual review time and <strong>tripled the number of loan applications processed</strong> in bank.</p>
+      <p>Features I was responsible for:</p>
+      <ul class="detail-features">
+        <li>Bank statement extraction</li>
+        <li>Credit scoring</li>
+        <li>Named entity recognition (NER) for sender and beneficiary names</li>
+        <li>Transaction categorization</li>
+        <li>Fraud checking</li>
+      </ul>
+      <div class="featured-projects detail-screenshots">
+        <figure class="detail-media">
+          <a href="assets/images/bank-statement-upload.png" target="_blank" rel="noopener" aria-label="Open full-size statement upload screenshot">
+            <img src="assets/images/bank-statement-upload.png" width="1440" height="611" loading="lazy" alt="Upload form with a sample PDF and fictional applicant details">
+          </a>
+          <figcaption>Statement upload</figcaption>
+        </figure>
+        <figure class="detail-media">
+          <a href="assets/images/bank-statement-name-extraction.png" target="_blank" rel="noopener" aria-label="Open full-size account holder extraction screenshot">
+            <img src="assets/images/bank-statement-name-extraction.png" width="1280" height="485" loading="lazy" alt="A fictional account holder name extracted from three statements, with a check confirming that the names match">
+          </a>
+          <figcaption>Account holder name extraction and matching</figcaption>
+        </figure>
+        <figure class="detail-media detail-screenshot-wide">
+          <a href="assets/images/bank-statement-transaction-names.png" target="_blank" rel="noopener" aria-label="Open full-size line-by-line name extraction screenshot">
+            <img src="assets/images/bank-statement-transaction-names.png" width="1440" height="632" loading="lazy" alt="Six synthetic transactions with the original description and the extracted sender or beneficiary name shown side by side">
+          </a>
+          <figcaption>Line-by-line sender and beneficiary name extraction</figcaption>
+        </figure>
+        <figure class="detail-media">
+          <a href="assets/images/bank-statement-categories.png" target="_blank" rel="noopener" aria-label="Open full-size transaction categories screenshot">
+            <img src="assets/images/bank-statement-categories.png" width="1280" height="795" loading="lazy" alt="Debit transactions grouped into supplier payments, rent, utilities, and office supplies">
+          </a>
+          <figcaption>Transaction categories</figcaption>
+        </figure>
+        <figure class="detail-media">
+          <a href="assets/images/bank-statement-cash-flow.png" target="_blank" rel="noopener" aria-label="Open full-size cash flow summary screenshot">
+            <img src="assets/images/bank-statement-cash-flow.png" width="1440" height="418" loading="lazy" alt="Monthly cash flow summary showing debit and credit totals and balances for three synthetic statement periods">
+          </a>
+          <figcaption>Monthly cash flow summary</figcaption>
+        </figure>
+        <figure class="detail-media detail-screenshot-wide">
+          <a href="assets/images/bank-statement-scorecard.png" target="_blank" rel="noopener" aria-label="Open full-size credit scorecard screenshot">
+            <img src="assets/images/bank-statement-scorecard.png" width="1280" height="430" loading="lazy" alt="Credit scorecard showing Medium Risk, version 2.5, and illustrative cash flow scores">
+          </a>
+          <figcaption>Credit scorecard with illustrative scores</figcaption>
+        </figure>
+      </div>
+    </section>
+  </article>
+  <article class="project-detail" id="gliner" hidden>
+    <div class="detail-layout">
+      <div class="detail-copy">
+        <h1>Named Entity Recognition for Bank Transactions</h1>
+        <p>I built a GPU training pipeline to fine-tune GLiNER for extracting sender and beneficiary names from bank transaction descriptions. I used Optuna to tune the model and MLflow to track which training choices worked.</p>
+        <div class="hero-links">
+          <a class="button" href="https://aclanthology.org/2024.naacl-long.300/" target="_blank" rel="noopener">Read the GLiNER paper <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="detail-media">
+        <div class="media-frame">
+          <div class="gliner-example">
+            <p>Transaction description</p>
+            <code>TRANSFER TO <mark>NORA TAN</mark> REF 024681</code>
+            <dl>
+              <div>
+                <dt>Extracted name</dt>
+                <dd>Nora Tan</dd>
+              </div>
+              <div>
+                <dt>Entity type</dt>
+                <dd>Person</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+        <figcaption>Illustrative extraction from a fictional transaction</figcaption>
+      </figure>
+    </div>
+
+    <section class="detail-method" aria-labelledby="gliner-choice-title">
+      <h2 id="gliner-choice-title">Why I chose GLiNER</h2>
+      <div class="gliner-cards">
+        <section class="gliner-card" aria-labelledby="gliner-spans-title">
+          <h3 id="gliner-spans-title">Finding names in text</h3>
+          <p>GLiNER is a compact model for named entity recognition. It reads a transaction description together with the labels I ask for, such as <code>Person</code> and <code>Company</code>. It scores groups of consecutive words against those labels and returns the matching text, its position, and its label.</p>
+        </section>
+        <section class="gliner-card" aria-labelledby="gliner-checkpoint-title">
+          <h3 id="gliner-checkpoint-title">Starting with the PII checkpoint</h3>
+          <p>I also tested GLiNER2, which handles named entity recognition, text classification, and structured extraction through a schema. For short bank transaction descriptions, I needed to locate names. GLiNER’s multilingual checkpoint for personally identifiable information (PII) already recognised personal names, so I used it as the starting point and fine-tuned it on labelled bank transactions.</p>
+          <p><a href="https://huggingface.co/urchade/gliner_multi_pii-v1" target="_blank" rel="noopener">GLiNER PII model card</a> · <a href="https://github.com/fastino-ai/GLiNER2" target="_blank" rel="noopener">GLiNER2 documentation</a></p>
+        </section>
+      </div>
+    </section>
+
+    <section class="detail-method" aria-labelledby="gliner-method-title">
+      <h2 id="gliner-method-title">Training workflow</h2>
+      <figure class="detail-media model-diagram" aria-label="GLiNER training workflow">
+        <div class="gliner-training-flow">
+          <div>
+            <strong>Prepare the data</strong>
+            <span>Label Studio annotations → train and validation sets</span>
+          </div>
+          <span class="gliner-flow-arrow" aria-hidden="true">→</span>
+          <div class="gliner-trial-step">
+            <strong>Run Optuna trials</strong>
+            <span>Sample settings → fine-tune on GPU → score validation F1</span>
+            <span>Send F1 back to Optuna to prune or continue each trial</span>
+          </div>
+          <span class="gliner-flow-arrow" aria-hidden="true">→</span>
+          <div>
+            <strong>Select and export</strong>
+            <span>Best checkpoint by validation F1 → ONNX</span>
+          </div>
+        </div>
+        <figcaption class="gliner-tracking"><strong>MLflow</strong> records the study, its child runs, and the model artifacts.</figcaption>
+      </figure>
+
+      <div class="gliner-cards">
+        <section class="gliner-card" aria-labelledby="gliner-data-title">
+          <h3 id="gliner-data-title">Preparing the training data</h3>
+          <p>I converted Label Studio’s character offsets into the token positions GLiNER expects. Here’s what that looks like for the fictional transaction above.</p>
+          <dl class="gliner-facts">
+            <div>
+              <dt>Label Studio annotation</dt>
+              <dd><code>start: 12, end: 20, PER</code></dd>
+            </div>
+            <div>
+              <dt>GLiNER token span</dt>
+              <dd><code>[2, 3, "Person"]</code></dd>
+            </div>
+          </dl>
+          <p>I split by case within each statement format. Related transactions from that format stayed together, and every format had validation examples.</p>
+        </section>
+
+        <section class="gliner-card" aria-labelledby="gliner-optuna-title">
+          <h3 id="gliner-optuna-title">Tuning with Optuna</h3>
+          <p>I defined the search space in YAML and used a seeded TPE sampler with a budget of up to 300 trials. I gave the pretrained encoder and the rest of the model separate learning-rate ranges.</p>
+          <table class="gliner-facts">
+            <caption>Selected search settings</caption>
+            <tbody>
+              <tr><th scope="row">Encoder learning rate</th><td><code>1e-6 to 5e-5</code></td></tr>
+              <tr><th scope="row">Other layers’ learning rate</th><td><code>1e-5 to 5e-4</code></td></tr>
+              <tr><th scope="row">Dropout</th><td><code>0.1 to 0.5</code></td></tr>
+            </tbody>
+          </table>
+          <p>I reported validation F1 after each epoch so Hyperband could stop weaker trials early. A prediction counted as correct when both the token span and the entity label matched.</p>
+        </section>
+
+        <section class="gliner-card" aria-labelledby="gliner-gpu-title">
+          <h3 id="gliner-gpu-title">Making GPU training efficient</h3>
+          <p>I used BF16 mixed precision to reduce memory use and compared batch sizes of 8, 16, and 32 per GPU. The data loader padded each batch to its longest input.</p>
+          <figure class="gliner-padding">
+            <div class="gliner-padding-row">
+              <span>Longer input</span>
+              <span class="gliner-input-tokens">6 tokens</span>
+            </div>
+            <div class="gliner-padding-row">
+              <span>Shorter input</span>
+              <span class="gliner-input-tokens">4 tokens</span>
+              <span class="gliner-pad-tokens">2 pad</span>
+            </div>
+            <figcaption>Illustrative batch with padding only where needed</figcaption>
+          </figure>
+          <p>I configured early stopping after 10 epochs without an improvement in validation F1.</p>
+        </section>
+
+        <section class="gliner-card" aria-labelledby="gliner-mlflow-title">
+          <h3 id="gliner-mlflow-title">Tracking experiments in MLflow</h3>
+          <p>I recorded the Optuna study as a parent run and each trial as a child run. That gave me a record of which settings and data produced each checkpoint.</p>
+          <dl class="gliner-runs">
+            <div>
+              <dt>Study run</dt>
+              <dd>Best trial, best settings, and validation F1</dd>
+            </div>
+            <div>
+              <dt>Child run for each trial</dt>
+              <dd>Trial settings and dataset references</dd>
+              <dd>Precision, recall, and F1 by epoch</dd>
+              <dd>YAML configuration and best model for completed trials</dd>
+            </div>
+          </dl>
+          <p>I selected the checkpoint by validation F1 and exported it to ONNX for inference.</p>
+        </section>
+      </div>
+      <p class="gliner-related">See the <a href="project.html?id=bank-statement-analyzer">Bank Statement Analyzer</a> for extracted names alongside their original transaction descriptions.</p>
+    </section>
   </article>
 </main>
 
