@@ -482,12 +482,12 @@
         <div class="gliner-training-flow">
           <div>
             <strong>Prepare the data</strong>
-            <span>Label Studio annotations → train and validation sets</span>
+            <span>Label Studio annotations → 93,984 training and 40,016 validation examples</span>
           </div>
           <span class="gliner-flow-arrow" aria-hidden="true">→</span>
           <div class="gliner-trial-step">
-            <strong>Run Optuna trials</strong>
-            <span>Sample settings → fine-tune on GPU → score validation F1</span>
+            <strong>Fine-tune model</strong>
+            <span>Sample settings → fine-tune on NVIDIA DGX Spark → score validation F1</span>
             <span>Send F1 back to Optuna to prune or continue each trial</span>
           </div>
           <span class="gliner-flow-arrow" aria-hidden="true">→</span>
