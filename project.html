@@ -476,21 +476,6 @@
       </figure>
     </div>
 
-    <section class="detail-method" aria-labelledby="gliner-choice-title">
-      <h2 id="gliner-choice-title">Why I chose GLiNER</h2>
-      <div class="gliner-cards">
-        <section class="gliner-card" aria-labelledby="gliner-spans-title">
-          <h3 id="gliner-spans-title">Finding names in text</h3>
-          <p>GLiNER is a compact model for named entity recognition. It reads a transaction description together with the labels I ask for, such as <code>Person</code> and <code>Company</code>. It scores groups of consecutive words against those labels and returns the matching text, its position, and its label.</p>
-        </section>
-        <section class="gliner-card" aria-labelledby="gliner-checkpoint-title">
-          <h3 id="gliner-checkpoint-title">Starting with the PII checkpoint</h3>
-          <p>I also tested GLiNER2, which handles named entity recognition, text classification, and structured extraction through a schema. For short bank transaction descriptions, I needed to locate names. GLiNER’s multilingual checkpoint for personally identifiable information (PII) already recognised personal names, so I used it as the starting point and fine-tuned it on labelled bank transactions.</p>
-          <p><a href="https://huggingface.co/urchade/gliner_multi_pii-v1" target="_blank" rel="noopener">GLiNER PII model card</a> · <a href="https://github.com/fastino-ai/GLiNER2" target="_blank" rel="noopener">GLiNER2 documentation</a></p>
-        </section>
-      </div>
-    </section>
-
     <section class="detail-method" aria-labelledby="gliner-method-title">
       <h2 id="gliner-method-title">Training workflow</h2>
       <figure class="detail-media model-diagram" aria-label="GLiNER training workflow">
@@ -517,8 +502,19 @@
       <div class="gliner-cards">
         <section class="gliner-card" aria-labelledby="gliner-data-title">
           <h3 id="gliner-data-title">Preparing the training data</h3>
-          <p>I converted Label Studio’s character offsets into the token positions GLiNER expects. Here’s what that looks like for the fictional transaction above.</p>
+          <p>I used four entity classes for fine-tuning.</p>
+          <ul class="gliner-classes" role="list">
+            <li>Person</li>
+            <li>Company</li>
+            <li>Government entity</li>
+            <li>Financial institution</li>
+          </ul>
+          <p>I labeled the highlighted name as <code>PER</code> in Label Studio, then converted its character offsets to a GLiNER token span.</p>
           <dl class="gliner-facts">
+            <div>
+              <dt>Example transfer</dt>
+              <dd><code>TRANSFER TO <mark>NORA TAN</mark> REF 024681</code></dd>
+            </div>
             <div>
               <dt>Label Studio annotation</dt>
               <dd><code>start: 12, end: 20, PER</code></dd>
@@ -528,7 +524,7 @@
               <dd><code>[2, 3, "Person"]</code></dd>
             </div>
           </dl>
-          <p>I split by case within each statement format. Related transactions from that format stayed together, and every format had validation examples.</p>
+          <p>Counting from zero, the annotation starts at character 12 and stops before character 20. The token span includes both token 2 (<code>NORA</code>) and token 3 (<code>TAN</code>).</p>
         </section>
 
         <section class="gliner-card" aria-labelledby="gliner-optuna-title">
@@ -582,6 +578,46 @@
         </section>
       </div>
       <p class="gliner-related">See the <a href="project.html?id=bank-statement-analyzer">Bank Statement Analyzer</a> for extracted names alongside their original transaction descriptions.</p>
+    </section>
+
+    <section class="detail-method" aria-labelledby="gliner-choice-title">
+      <h2 id="gliner-choice-title">Why I chose GLiNER</h2>
+      <p>Bank transaction data had to stay in a controlled environment, so I needed a model that runs locally instead of a third-party model API. I tested two models that do: GLiNER and GLiNER2. I chose GLiNER.</p>
+      <ul class="detail-features">
+        <li><strong>The task was narrow.</strong> I only needed to find names in short transaction descriptions, which is the job GLiNER is built for.</li>
+        <li><strong>It had a strong starting point.</strong> GLiNER’s multilingual PII checkpoint already recognised personal names before I fine-tuned it.</li>
+        <li><strong>GLiNER2’s extras weren’t needed.</strong> Its strength is handling classification and structured records alongside entities, which this project didn’t use. For entities alone, <a href="https://arxiv.org/abs/2507.18546" target="_blank" rel="noopener">the GLiNER2 paper</a> reports a slightly lower zero-shot F1 than GLiNER’s medium model on CrossNER (0.590 vs 0.615).</li>
+      </ul>
+      <p>Both models find entities the same way, but return them differently. Below is illustrative output from each for the fictional transaction above, with the label <code>Person</code>.</p>
+      <div class="gliner-cards">
+        <section class="gliner-card" aria-labelledby="gliner-spans-title">
+          <h3 id="gliner-spans-title">GLiNER</h3>
+          <p>GLiNER matches text spans to labels such as <code>Person</code> and <code>Company</code> and returns where each match appears. I used its multilingual checkpoint for personally identifiable information (PII) and fine-tuned it on labelled bank transactions.</p>
+          <figure class="gliner-output">
+            <figcaption>Output: each match with its position and a confidence score</figcaption>
+<pre><code>[{"text": "NORA TAN",
+  "label": "Person",
+  "start": 12, "end": 20,
+  "score": 0.95}]</code></pre>
+          </figure>
+          <p><a href="https://github.com/urchade/GLiNER" target="_blank" rel="noopener">GLiNER GitHub repo</a> · <a href="https://huggingface.co/urchade/gliner_multi_pii-v1" target="_blank" rel="noopener">GLiNER PII model card</a></p>
+        </section>
+        <section class="gliner-card" aria-labelledby="gliner2-title">
+          <h3 id="gliner2-title">GLiNER2</h3>
+          <p>I also tested GLiNER2, which can run locally.</p>
+          <ul class="detail-features">
+            <li>A single model handles named entity recognition, text classification, and hierarchical structured data extraction through a schema-driven interface.</li>
+            <li>It focuses on information extraction (IE) in general, not only NER.</li>
+            <li>You define what you want to extract in a schema, and the model figures it out.</li>
+          </ul>
+          <figure class="gliner-output">
+            <figcaption>Output: matched text grouped by label, with positions and scores optional</figcaption>
+<pre><code>{"entities": {
+  "Person": ["NORA TAN"]}}</code></pre>
+          </figure>
+          <p><a href="https://github.com/fastino-ai/GLiNER2" target="_blank" rel="noopener">GLiNER2 GitHub repo</a></p>
+        </section>
+      </div>
     </section>
   </article>
 </main>
