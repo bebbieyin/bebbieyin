@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I ship code, from ClickUp to Azure — Boon Yin Yin</title>
+<meta name="description" content="How I use ClickUp, Conventional Commits, a justfile, and Docker to take Document Info Extraction from task to Azure deployment.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .workflow-article { max-width: 46rem; margin-inline: auto; }
+
+  .workflow-article h1 {
+    font-size: clamp(2.75rem, 6vw, 4.75rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .workflow-article h2 {
+    margin-bottom: 0.6rem;
+    font-size: clamp(1.85rem, 4vw, 2.6rem);
+    scroll-margin-top: 1.25rem;
+  }
+
+  .workflow-article p + p { margin-top: 0.8rem; }
+
+  .workflow-article .lede {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 1.125rem;
+  }
+
+  .workflow-contents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 0.5rem;
+    margin-block: 1.6rem clamp(2.25rem, 6vw, 4rem);
+  }
+
+  .workflow-contents a {
+    padding-inline: 0.6rem;
+    border: 1px solid var(--red);
+    border-radius: 999px;
+    color: var(--red);
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+
+  .workflow-contents a:hover { background: var(--butter); text-decoration: underline; }
+
+  .workflow-article section + section {
+    margin-top: clamp(2rem, 5vw, 3.25rem);
+    padding-top: clamp(2rem, 5vw, 3.25rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .workflow-article pre,
+  .workflow-article blockquote {
+    margin: 0.85rem 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--butter);
+  }
+
+  .workflow-article pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .workflow-article ul { margin: 0.65rem 0; padding-left: 1.25rem; }
+  .workflow-article li + li { margin-top: 0.3rem; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html#about">Boon Yin Yin</a>
+    <nav aria-label="Main navigation">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#blog">Blog</a>
+      <a href="../index.html#experience">Experience</a>
+      <a href="../index.html#education">Education</a>
+      <a href="../index.html#contact">Say hi</a>
+    </nav>
+  </div>
+</header>
+
+<main class="article-page" id="main" tabindex="-1">
+  <article class="workflow-article" aria-labelledby="article-title">
+    <a class="section-back" href="../index.html#blog"><span aria-hidden="true">←</span> Back to blog</a>
+    <header>
+      <h1 id="article-title">How I ship code, from ClickUp to Azure</h1>
+      <p class="lede">When I come back to a change a month later, I want to know why I made it and which version shipped. Here’s how I do that in my <a href="../project.html?id=document-extraction">Document Info Extraction</a> project, which pulls structured data from receipts and invoices.</p>
+    </header>
+
+    <nav class="workflow-contents" aria-label="Jump to a section">
+      <a class="project-link" href="#clickup">ClickUp</a>
+      <a class="project-link" href="#conventional-commits">Conventional Commits</a>
+      <a class="project-link" href="#ci-cd">CI/CD</a>
+      <a class="project-link" href="#justfile">just commands</a>
+      <a class="project-link" href="#code-scaffolding">Code scaffolding</a>
+      <a class="project-link" href="#changelogs">Changelogs</a>
+    </nav>
+
+    <section aria-labelledby="clickup">
+      <h2 id="clickup" tabindex="-1">Project management with ClickUp</h2>
+      <p>I start with a task that explains what I want to build. I put its ClickUp ID in the branch name, commit messages, and pull request title so I can find the code from the task.</p>
+      <p>Here’s how that looked for the first working version, with a placeholder task ID.</p>
+      <pre><code>Branch: CU-abc123_Build-and-deploy-PoC
+Commit: feat: CU-abc123 - add azure container app deployment
+PR:     feat: CU-abc123 - Build and Deploy POC</code></pre>
+      <p>When I open a pull request, GitHub Actions reads the ID from the branch and moves the task to <strong>In Review</strong>. When I merge it, the workflow moves the task to <strong>Complete</strong>.</p>
+      <p><a href="https://clickup.com/integrations/github">ClickUp’s GitHub integration</a></p>
+    </section>
+
+    <section aria-labelledby="conventional-commits">
+      <h2 id="conventional-commits" tabindex="-1">Conventional Commits</h2>
+      <p>I start commit messages with <code>feat:</code> for a new feature, <code>fix:</code> for a bug fix, or <code>docs:</code> for a documentation update. After the prefix and the task ID, I say what changed. That makes it easier to scan the Git history when I’m preparing a release.</p>
+      <p><a href="https://www.conventionalcommits.org/en/v1.0.0/">Conventional Commits specification</a></p>
+    </section>
+
+    <section aria-labelledby="ci-cd">
+      <h2 id="ci-cd" tabindex="-1">CI/CD</h2>
+      <p>On this project, I run the quality checks locally with <code>just check</code>. In a CI pipeline, I’d run that same command on each pull request so a failed check is visible before merging.</p>
+      <p>When I’m ready to ship, I run <code>just deploy-cloud</code>. It builds the Docker image, pushes it to Azure Container Registry, and updates the Azure Container App. By default, the image tag comes from the current Git commit, which tells me exactly what’s running.</p>
+    </section>
+
+    <section aria-labelledby="justfile">
+      <h2 id="justfile" tabindex="-1">Automating commands with a justfile</h2>
+      <p>I keep the project’s common commands in a <code>justfile</code>. When I return to the repo after a break, I can type <code>just</code> to see what’s available.</p>
+      <ul>
+        <li><code>just setup</code> installs the development dependencies.</li>
+        <li><code>just check</code> runs lint, security checks, and tests.</li>
+        <li><code>just deploy-local</code> runs the tests before starting the app in Docker.</li>
+      </ul>
+      <p><a href="https://just.systems/man/en/">The just programmer’s manual</a></p>
+    </section>
+
+    <section aria-labelledby="code-scaffolding">
+      <h2 id="code-scaffolding" tabindex="-1">Code scaffolding</h2>
+      <p>The next time I start a similar Python API, I’d reuse the basic layout from this repo. That would give me a place for the app, a test folder, and a way to run everything locally on day one.</p>
+      <ul>
+        <li><code>src/</code> and <code>tests/</code> for the app and its tests.</li>
+        <li><code>pyproject.toml</code> and <code>justfile</code> for dependencies and common commands.</li>
+        <li><code>Dockerfile</code> and <code>docker-compose.yml</code> for running the app locally.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="changelogs">
+      <h2 id="changelogs" tabindex="-1">Changelogs</h2>
+      <p>I use commit messages as a starting point for release notes, then describe what someone can do after the update. Here’s what an entry for that first version could look like.</p>
+      <blockquote>
+        <p><strong>Added</strong><br>Upload a receipt or invoice as an image or PDF and see the extracted fields in the browser.</p>
+      </blockquote>
+      <p><a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a></p>
+    </section>
+  </article>
+</main>
+
+<footer>
+  <p>&copy; 2026 Boon Yin Yin</p>
+</footer>
+</body>
+</html>

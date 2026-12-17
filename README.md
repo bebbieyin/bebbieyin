@@ -19,6 +19,7 @@ I turn AI research into production systems. My work sits at the intersection of 
 
 | Project | Description | Tech |
 | --- | --- | --- |
+| [Named Entity Recognition for Bank Transactions](https://bebbieyin.github.io/bebbieyin/project.html?id=gliner) | Fine-tunes GLiNER on GPU to extract sender and beneficiary names from bank transactions, with Optuna tuning and MLflow experiment tracking. | PyTorch, Optuna, MLflow, ONNX |
 | [Transaction Categorization](https://github.com/bebbieyin/transaction_categorization) | Develop machine learning model to categorize bank transactions and derive user-specific financial-health insights and advice. | TF-IDF, n-grams, Linear SVM, scikit-learn |
 | [Music Recommendation with Spotify API](https://github.com/bebbieyin/music-recommender-with-spotifyAPI) | Builds a music recommender using Spotify data. | Spotify API, audio features, content-based filtering |
 | [Lyrics Generator](https://github.com/bebbieyin/lyrics-generator) | Generates lyrics with a character-level language model. | Character-level RNN, Keras, sequence generation |
@@ -35,7 +36,6 @@ I turn AI research into production systems. My work sits at the intersection of 
 | --- | --- | --- |
 | [Rumah Watch — Affordable Housing Tracker](https://github.com/bebbieyin/affordable-housing-tracker) ([website](https://rumahwatch.com/)) | Helps first-home buyers in Malaysia find affordable housing open for application, with official portal data, map filters, scheme guides and Telegram alerts. | React, TypeScript, Python, Azure Functions, Azure SQL, Terraform, GitHub Actions |
 | [Music Recommender Website](https://github.com/bebbieyin/music-recommender-live) | Web app version of the music recommender. | Django, Spotify API integration, recommender UI |
-| [Model Deployment API](https://github.com/bebbieyin/Model_Deployment_API) | Deploys a machine learning model as a REST API. | Flask, REST API, model inference endpoint |
 
 ## Tech Stack
 

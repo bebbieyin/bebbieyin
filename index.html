@@ -14,7 +14,8 @@
   <div class="nav-inner">
     <a class="brand" href="#about">Boon Yin Yin</a>
     <nav aria-label="Main navigation">
-      <a href="#projects">Work</a>
+      <a href="#projects">Projects</a>
+      <a href="#blog">Blog</a>
       <a href="#experience">Experience</a>
       <a href="#education">Education</a>
       <a href="#contact">Say hi</a>
@@ -46,7 +47,7 @@
   </section>
 
   <section id="projects" class="section">
-    <h2>A few things I’ve built</h2>
+    <h2>Projects</h2>
 
     <div class="featured-projects">
       <article class="lead-project">
@@ -58,7 +59,6 @@
           <p>Answers questions about research papers with source citations and confidence labels. Built with FastAPI and Pinecone and deployed on Google Cloud Run.</p>
           <div class="project-meta">
             <a class="project-link" href="project.html?id=research-paper-rag" aria-label="View project details for Research Paper RAG">View project</a>
-            <a class="project-link" href="https://github.com/bebbieyin/research-paper-rag" target="_blank" rel="noopener" aria-label="View code for Research Paper RAG on GitHub">View code</a>
           </div>
         </div>
       </article>
@@ -71,7 +71,6 @@
         <p>Automates receipt extraction, policy checks, and duplicate detection. Reviewers can correct claims and see an audit trail.</p>
         <div class="project-meta">
           <a class="project-link" href="project.html?id=expense-claim" aria-label="View project details for Multi-Agent Expense Claim Workflow">View project</a>
-          <a class="project-link" href="https://ca-expense-claim.greensand-b2c07ec4.eastus.azurecontainerapps.io/" target="_blank" rel="noopener" aria-label="Live demo of the expense claim workflow">Live demo</a>
         </div>
       </article>
 
@@ -83,7 +82,6 @@
         <p>Turns receipts and invoices into structured data through an API. Langfuse traces each extraction run for evaluation and monitoring.</p>
         <div class="project-meta">
           <a class="project-link" href="project.html?id=document-extraction" aria-label="View project details for Document Info Extraction">View project</a>
-          <a class="project-link" href="https://ca-docextract-62v503.greensand-b2c07ec4.eastus.azurecontainerapps.io/" target="_blank" rel="noopener" aria-label="Live demo of Document Info Extraction">Live demo</a>
         </div>
       </article>
     </div>
@@ -95,111 +93,130 @@
         <p class="tags">React · TypeScript · Python · Azure · Terraform</p>
       </div>
       <div class="project-meta">
-        <a class="project-link" href="https://rumahwatch.com/" target="_blank" rel="noopener">Visit website</a>
-        <a class="project-link" href="https://github.com/bebbieyin/affordable-housing-tracker" target="_blank" rel="noopener" aria-label="RumahWatch on GitHub">GitHub</a>
+        <a class="project-link" href="project.html?id=rumahwatch" aria-label="View project details for RumahWatch">View project</a>
       </div>
     </article>
 
     <details class="project-archive">
       <summary>More projects</summary>
-      <div class="project-group">
-        <h3>Research and Applied AI</h3>
-        <div class="project-list">
+      <div class="project-list">
 
-          <article>
-            <h4><a href="https://github.com/bebbieyin/SalientTextDet" target="_blank" rel="noopener">Salient Guided Text Detection in E-Commerce Images</a></h4>
-            <p>My master’s research used visual saliency to locate text in product images. The model achieved an F1 score of 0.8474 on SalECI, and the paper appeared at IEEE ICIP 2024.</p>
-          </article>
+        <article>
+          <h4>Salient Guided Text Detection in E-Commerce Images</h4>
+          <p>Dissertation for my Master’s that used visual saliency to locate text in product images. The model achieved an F1 score of 0.8474 on SalECI, and the paper appeared at IEEE ICIP 2024.</p>
+          <a class="project-link" href="project.html?id=salient-text-detection" aria-label="View project details for Salient Guided Text Detection">View project</a>
+        </article>
 
-          <article>
-            <h4>Bank Statement Analyzer</h4>
-            <p>At AI Lens, I built a tool that extracts and validates transactions from PDF bank statements, then uses cash flow to support SME underwriting and fraud checks.</p>
-            <a class="project-link" href="https://arxiv.org/html/2510.16066v3" target="_blank" rel="noopener">Read the underwriting paper</a>
-          </article>
+        <article>
+          <h4>Bank Statement Analyzer</h4>
+          <p>At AI Lens, I worked on a system that extracts and validates transactions from PDF bank statements, then uses cash flow to support SME underwriting and fraud checks.</p>
+          <a class="project-link" href="project.html?id=bank-statement-analyzer" aria-label="View project details for Bank Statement Analyzer">View project</a>
+        </article>
 
-        </div>
-      </div>
+        <article>
+          <h4>Named Entity Recognition for Bank Transactions</h4>
+          <p>I fine-tuned GLiNER on GPU to extract sender and beneficiary names from bank transactions, with Optuna tuning and MLflow experiment tracking.</p>
+          <p class="tags">GLiNER · PyTorch · Optuna · MLflow · ONNX</p>
+          <a class="project-link" href="project.html?id=gliner" aria-label="View the Named Entity Recognition for Bank Transactions project">View project</a>
+        </article>
 
-      <div class="project-group">
-        <h3>Machine Learning / Deep Learning</h3>
-        <div class="project-list">
+        <article>
+          <h4><a href="https://github.com/bebbieyin/transaction_categorization" target="_blank" rel="noopener">Transaction Categorization</a></h4>
+          <p>ML model to categorize bank transactions and derive user-specific financial-health insights and advice.</p>
+          <p class="tags">TF-IDF · n-grams · Linear SVM · scikit-learn</p>
+        </article>
 
-          <article>
-            <h4><a href="https://github.com/bebbieyin/transaction_categorization" target="_blank" rel="noopener">Transaction Categorization</a></h4>
-            <p>ML model to categorize bank transactions and derive user-specific financial-health insights and advice.</p>
-            <p class="tags">TF-IDF · n-grams · Linear SVM · scikit-learn</p>
-          </article>
+        <article>
+          <h4>Music Recommendation with Spotify API</h4>
+          <p>Builds a music recommender using Spotify data.</p>
+          <p class="tags">Spotify API · audio features · content-based filtering</p>
+          <a class="project-link" href="project.html?id=music-recommender" aria-label="View project details for the music recommender">View project</a>
+        </article>
 
-          <article>
-            <h4><a href="https://github.com/bebbieyin/music-recommender-with-spotifyAPI" target="_blank" rel="noopener">Music Recommendation with Spotify API</a></h4>
-            <p>Builds a music recommender using Spotify data.</p>
-            <p class="tags">Spotify API · audio features · content-based filtering</p>
-          </article>
+        <article>
+          <h4><a href="https://github.com/bebbieyin/lyrics-generator" target="_blank" rel="noopener">Lyrics Generator</a></h4>
+          <p>Generates lyrics with a character-level language model.</p>
+          <p class="tags">Character-level RNN · Keras</p>
+        </article>
 
-          <article>
-            <h4><a href="https://github.com/bebbieyin/lyrics-generator" target="_blank" rel="noopener">Lyrics Generator</a></h4>
-            <p>Generates lyrics with a character-level language model.</p>
-            <p class="tags">Character-level RNN · Keras</p>
-          </article>
+        <article>
+          <h4><a href="https://github.com/bebbieyin/Price-Tag-Data-Extraction" target="_blank" rel="noopener">Price Tag Data Extraction</a></h4>
+          <p>Extracts price and barcode information from price tag images.</p>
+          <p class="tags">OpenCV · OCR preprocessing · barcode extraction</p>
+        </article>
 
-          <article>
-            <h4><a href="https://github.com/bebbieyin/Price-Tag-Data-Extraction" target="_blank" rel="noopener">Price Tag Data Extraction</a></h4>
-            <p>Extracts price and barcode information from price tag images.</p>
-            <p class="tags">OpenCV · OCR preprocessing · barcode extraction</p>
-          </article>
+        <article>
+          <h4><a href="https://github.com/bebbieyin/video-classification-with-deep-learning" target="_blank" rel="noopener">Video Crime Detection</a></h4>
+          <p>Classifies videos to identify crime-related activity.</p>
+          <p class="tags">3D CNN · CNN-LSTM · ResNet · Keras</p>
+        </article>
 
-          <article>
-            <h4><a href="https://github.com/bebbieyin/video-classification-with-deep-learning" target="_blank" rel="noopener">Video Crime Detection</a></h4>
-            <p>Classifies videos to identify crime-related activity.</p>
-            <p class="tags">3D CNN · CNN-LSTM · ResNet · Keras</p>
-          </article>
+        <article>
+          <h4><a href="https://github.com/bebbieyin/crack-segmentation" target="_blank" rel="noopener">Crack Segmentation</a></h4>
+          <p>Segments wall cracks using image processing and computer vision.</p>
+          <p class="tags">OpenCV · thresholding · contour segmentation</p>
+        </article>
 
-          <article>
-            <h4><a href="https://github.com/bebbieyin/crack-segmentation" target="_blank" rel="noopener">Crack Segmentation</a></h4>
-            <p>Segments wall cracks using image processing and computer vision.</p>
-            <p class="tags">OpenCV · thresholding · contour segmentation</p>
-          </article>
+        <article>
+          <h4><a href="https://github.com/bebbieyin/LoanRepayment" target="_blank" rel="noopener">Loan Repayment Prediction and Analysis</a></h4>
+          <p>Predicts and analyzes loan repayment behavior.</p>
+          <p class="tags">Classification models · feature analysis · risk prediction</p>
+        </article>
 
-          <article>
-            <h4><a href="https://github.com/bebbieyin/LoanRepayment" target="_blank" rel="noopener">Loan Repayment Prediction and Analysis</a></h4>
-            <p>Predicts and analyzes loan repayment behavior.</p>
-            <p class="tags">Classification models · feature analysis · risk prediction</p>
-          </article>
+        <article>
+          <h4><a href="https://github.com/bebbieyin/defect_classification" target="_blank" rel="noopener">Defect Classification with XGBoost</a></h4>
+          <p>Uses gradient boosting for defect classification.</p>
+          <p class="tags">XGBoost · feature engineering · model evaluation</p>
+        </article>
 
-          <article>
-            <h4><a href="https://github.com/bebbieyin/defect_classification" target="_blank" rel="noopener">Defect Classification with XGBoost</a></h4>
-            <p>Uses gradient boosting for defect classification.</p>
-            <p class="tags">XGBoost · feature engineering · model evaluation</p>
-          </article>
+        <article>
+          <h4><a href="https://github.com/bebbieyin/fake-job-prediction" target="_blank" rel="noopener">Fake Job Prediction</a></h4>
+          <p>Detects fraudulent job postings with NLP and ML.</p>
+          <p class="tags">Text preprocessing · TF-IDF · fraud classification</p>
+        </article>
 
-          <article>
-            <h4><a href="https://github.com/bebbieyin/fake-job-prediction" target="_blank" rel="noopener">Fake Job Prediction</a></h4>
-            <p>Detects fraudulent job postings with NLP and ML.</p>
-            <p class="tags">Text preprocessing · TF-IDF · fraud classification</p>
-          </article>
-
-        </div>
-      </div>
-
-      <div class="project-group">
-        <h3>Dev / MLOps</h3>
-        <div class="project-list">
-
-          <article>
-            <h4><a href="https://github.com/bebbieyin/music-recommender-live" target="_blank" rel="noopener">Music Recommender Website</a></h4>
-            <p>Web app version of the music recommender.</p>
-            <p class="tags">Django · Spotify API integration · recommender UI</p>
-          </article>
-
-          <article>
-            <h4><a href="https://github.com/bebbieyin/Model_Deployment_API" target="_blank" rel="noopener">Model Deployment API</a></h4>
-            <p>Deploys a machine learning model as a REST API.</p>
-            <p class="tags">Flask · REST API · model inference endpoint</p>
-          </article>
-
-        </div>
       </div>
     </details>
+  </section>
+
+  <section id="blog" class="section" aria-labelledby="blog-title">
+    <h2 id="blog-title">Blog</h2>
+    <p class="writing-intro">Ideas on building and operating AI systems.</p>
+
+    <article>
+      <a class="writing-feature" href="blog/how-i-ship-code.html" aria-labelledby="ship-code-title" aria-describedby="ship-code-summary">
+        <div class="writing-copy">
+          <h3 id="ship-code-title">How I ship code, from ClickUp to Azure</h3>
+          <p id="ship-code-summary">My workflow for linking tasks to code, running project checks, and deploying Document Info Extraction.</p>
+          <span class="project-link">Read article <span aria-hidden="true">→</span></span>
+        </div>
+        <div class="writing-visual" aria-hidden="true">
+          <ol>
+            <li>ClickUp task</li>
+            <li>Branch and pull request</li>
+            <li>Azure deployment</li>
+          </ol>
+        </div>
+      </a>
+    </article>
+
+    <article>
+      <a class="writing-feature" href="blog/ai-as-a-service.html" aria-labelledby="aiaas-title" aria-describedby="aiaas-summary">
+        <div class="writing-copy">
+          <p class="writing-topic">Enterprise AI</p>
+          <h3 id="aiaas-title">AI as a Service: build once, use everywhere</h3>
+          <p id="aiaas-summary">Build AI capabilities as shared services and let each team use them from the tools they already work in.</p>
+          <span class="project-link">Read article <span aria-hidden="true">→</span></span>
+        </div>
+        <div class="writing-visual" aria-hidden="true">
+          <ol>
+            <li>Shared AI services</li>
+            <li>Standard web API</li>
+            <li>Business applications</li>
+          </ol>
+        </div>
+      </a>
+    </article>
   </section>
 
   <section id="experience" class="section">
