@@ -686,7 +686,7 @@ main > section:not(#projects) {
   border-block: 1px solid #80b5d0;
   font-size: clamp(0.85rem, 1.6vw, 1.15rem);
 }
-.gliner-example mark {
+.gliner-example mark, .gliner-facts mark {
   padding: 0.15em 0.25em;
   border-radius: 0.25em;
   background: var(--butter);
@@ -740,6 +740,35 @@ main > section:not(#projects) {
 
 .gliner-card:nth-child(2) { background: var(--butter); }
 .gliner-card h3 { margin-top: 0; }
+
+.gliner-output { margin: 1rem 0; }
+.gliner-output figcaption { font-size: 0.875rem; }
+.gliner-output pre {
+  margin: 0.4rem 0 0;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: var(--sky);
+  font-size: 0.875rem;
+}
+
+.gliner-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gliner-classes li {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--sky);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
 
 .gliner-facts {
   width: 100%;
