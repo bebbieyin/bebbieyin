@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How I ship code, from ClickUp to Azure — Boon Yin Yin</title>
-<meta name="description" content="How I use ClickUp, Conventional Commits, a justfile, and Docker to take Document Info Extraction from task to Azure deployment.">
+<title>How I ship code, from ticket creation to prod — Boon Yin Yin</title>
+<meta name="description" content="My workflow for linking ClickUp tasks to code, checking pull requests, generating release notes, and verifying the commit running in production.">
 <link rel="stylesheet" href="../style.css">
 <style>
   .workflow-article { max-width: 46rem; margin-inline: auto; }
@@ -61,16 +61,12 @@
     border-top: 1px solid var(--line);
   }
 
-  .workflow-article pre,
-  .workflow-article blockquote {
+  .workflow-article pre {
     margin: 0.85rem 0;
     padding: 0.9rem 1rem;
     border: 1px solid var(--line);
     border-radius: 0.75rem;
     background: var(--butter);
-  }
-
-  .workflow-article pre {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -98,41 +94,40 @@
   <article class="workflow-article" aria-labelledby="article-title">
     <a class="section-back" href="../index.html#blog"><span aria-hidden="true">←</span> Back to Dev Diaries</a>
     <header>
-      <h1 id="article-title">How I ship code, from ClickUp to Azure</h1>
+      <h1 id="article-title">How I ship code, from ticket creation to prod</h1>
       <p class="article-date"><time datetime="2026-12">December 2026</time></p>
-      <p class="lede">When I come back to a change a month later, I want to know why I made it and which version shipped. Here’s how I do that in my <a href="../project.html?id=document-extraction">Document Info Extraction</a> project, which pulls structured data from receipts and invoices.</p>
+      <p class="lede">When I come back to a change a month later, I want to know why I made it, which checks passed, and which commit reached production. I use the same workflow to trace a change whether I’m shipping an API, a background job, or a web app.</p>
     </header>
 
     <nav class="workflow-contents" aria-label="Jump to a section">
       <a class="project-link" href="#clickup">ClickUp</a>
       <a class="project-link" href="#conventional-commits">Conventional Commits</a>
-      <a class="project-link" href="#ci-cd">CI/CD</a>
       <a class="project-link" href="#justfile">just commands</a>
+      <a class="project-link" href="#ci-cd">Pull request checks</a>
+      <a class="project-link" href="#changelogs">Releases and changelogs</a>
+      <a class="project-link" href="#deployment">Deployment</a>
       <a class="project-link" href="#code-scaffolding">Code scaffolding</a>
-      <a class="project-link" href="#changelogs">Changelogs</a>
     </nav>
 
     <section aria-labelledby="clickup">
-      <h2 id="clickup" tabindex="-1">Project management with ClickUp</h2>
-      <p>I start with a task that explains what I want to build. I put its ClickUp ID in the branch name, commit messages, and pull request title so I can find the code from the task.</p>
-      <p>Here’s how that looked for the first working version, with a placeholder task ID.</p>
-      <pre><code>Branch: CU-abc123_Build-and-deploy-PoC
-Commit: feat: CU-abc123 - add azure container app deployment
-PR:     feat: CU-abc123 - Build and Deploy POC</code></pre>
-      <p>When I open a pull request, GitHub Actions reads the ID from the branch and moves the task to <strong>In Review</strong>. When I merge it, the workflow moves the task to <strong>Complete</strong>.</p>
-      <p><a href="https://clickup.com/integrations/github">ClickUp’s GitHub integration</a></p>
+      <h2 id="clickup" tabindex="-1">Link the branch to a ClickUp task</h2>
+      <p>I start with a ClickUp task that explains why the change is needed. Some commits in my history are missing the task ID. I recommend linking every commit to its task by putting the ID in the commit subject and using the same ID in the branch name and pull request title. ClickUp’s GitHub integration can show that activity on the task. <a href="https://clickup.com/integrations/github">ClickUp’s GitHub integration</a></p>
+      <p>Here’s how I’d do that for a health check test, using a placeholder task ID.</p>
+      <pre><code>git switch -c CU-abc123_add-health-check-test
+git add tests/test_health.py
+git commit -m "test: CU-abc123 - add health check test"
+git push -u origin HEAD</code></pre>
+      <p>I use the same subject for the PR title. My <code>clickup.yml</code> workflow reads the ID from the source branch’s <code>CU-&lt;task-id&gt;_</code> prefix and updates the task through the ClickUp API. I store the API token in the GitHub repository secret <code>CLICKUP_TOKEN</code>.</p>
+      <ul>
+        <li>Opening, reopening, or pushing to the PR sets the task to <strong>In Review</strong>.</li>
+        <li>Merging the PR sets it to <strong>Complete</strong>. A PR closed without a merge leaves the task’s status as it was.</li>
+      </ul>
+      <p><a href="https://developer.clickup.com/reference/updatetask">ClickUp’s Update Task API</a></p>
     </section>
 
     <section aria-labelledby="conventional-commits">
       <h2 id="conventional-commits" tabindex="-1">Conventional Commits</h2>
-      <p>I start commit messages with <code>feat:</code> for a new feature, <code>fix:</code> for a bug fix, or <code>docs:</code> for a documentation update. After the prefix and the task ID, I say what changed. That makes it easier to scan the Git history when I’m preparing a release.</p>
-      <p><a href="https://www.conventionalcommits.org/en/v1.0.0/">Conventional Commits specification</a></p>
-    </section>
-
-    <section aria-labelledby="ci-cd">
-      <h2 id="ci-cd" tabindex="-1">CI/CD</h2>
-      <p>On this project, I run the quality checks locally with <code>just check</code>. In a CI pipeline, I’d run that same command on each pull request so a failed check is visible before merging.</p>
-      <p>When I’m ready to ship, I run <code>just deploy-cloud</code>. It builds the Docker image, pushes it to Azure Container Registry, and updates the Azure Container App. By default, the image tag comes from the current Git commit, which tells me exactly what’s running.</p>
+      <p>I use <code>feat:</code> for a feature, <code>fix:</code> for a bug fix, <code>test:</code> for tests, and <code>chore:</code> for maintenance. The subject says what changed. I use commitlint to check the format across the commits in a PR and keep the allowed types in <code>commitlint.config.js</code>. <a href="https://www.conventionalcommits.org/en/v1.0.0/">Conventional Commits specification</a> · <a href="https://commitlint.js.org/guides/ci-setup">Commitlint CI setup</a></p>
     </section>
 
     <section aria-labelledby="justfile">
@@ -146,23 +141,30 @@ PR:     feat: CU-abc123 - Build and Deploy POC</code></pre>
       <p><a href="https://just.systems/man/en/">The just programmer’s manual</a></p>
     </section>
 
+    <section aria-labelledby="ci-cd">
+      <h2 id="ci-cd" tabindex="-1">Run CI on pull requests</h2>
+      <p>I use GitHub Actions to run checks when a PR is opened, reopened, or updated. For Python code, that can mean Ruff for lint and formatting, Bandit for security checks, and pytest for tests. I keep the checks visible by name on the PR so I can see what needs attention before merging. <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request">GitHub Actions pull request events</a></p>
+    </section>
+
+    <section aria-labelledby="changelogs">
+      <h2 id="changelogs" tabindex="-1">Turn commits into release notes</h2>
+      <p>I use semantic-release on the default branch to decide when a version should change. In my release rules, a <code>feat:</code> can trigger a minor release and a <code>fix:</code> can trigger a patch. A <code>test:</code> or <code>chore:</code> commit on its own leaves the version alone. When a release is due, the workflow tags it, publishes release notes on GitHub, and updates <code>CHANGELOG.md</code>. <a href="https://semantic-release.gitbook.io/semantic-release/">semantic-release documentation</a></p>
+    </section>
+
+    <section aria-labelledby="deployment">
+      <h2 id="deployment" tabindex="-1">Deploy a specific commit</h2>
+      <p>I keep deployment as an explicit step. Depending on what I’m shipping, I run a deployment recipe from a clean checkout or trigger a GitHub Actions workflow with the exact commit SHA. For a containerized service or background job, I tag the image with that SHA. When an API and frontend deploy separately, I can verify the API’s running commit through its health endpoint before publishing the frontend.</p>
+      <p>A release tag identifies what was published in GitHub. The deployed commit tells me which code is running.</p>
+    </section>
+
     <section aria-labelledby="code-scaffolding">
       <h2 id="code-scaffolding" tabindex="-1">Code scaffolding</h2>
-      <p>The next time I start a similar Python API, I’d reuse the basic layout from this repo. That would give me a place for the app, a test folder, and a way to run everything locally on day one.</p>
+      <p>The next time I start a Python API, I’d reuse this basic layout. That would give me a place for the app, a test folder, and a way to run everything locally on day one.</p>
       <ul>
         <li><code>src/</code> and <code>tests/</code> for the app and its tests.</li>
         <li><code>pyproject.toml</code> and <code>justfile</code> for dependencies and common commands.</li>
         <li><code>Dockerfile</code> and <code>docker-compose.yml</code> for running the app locally.</li>
       </ul>
-    </section>
-
-    <section aria-labelledby="changelogs">
-      <h2 id="changelogs" tabindex="-1">Changelogs</h2>
-      <p>I use commit messages as a starting point for release notes, then describe what someone can do after the update. Here’s what an entry for that first version could look like.</p>
-      <blockquote>
-        <p><strong>Added</strong><br>Upload a receipt or invoice as an image or PDF and see the extracted fields in the browser.</p>
-      </blockquote>
-      <p><a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a></p>
     </section>
   </article>
 </main>
