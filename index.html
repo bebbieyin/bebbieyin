@@ -91,93 +91,132 @@
         <h3>RumahWatch</h3>
         <p>Helps first-home buyers in Malaysia find affordable housing open for applications, with map filters, scheme guides, and Telegram alerts.</p>
         <p class="tags">React · TypeScript · Python · Azure · Terraform</p>
+        <div class="project-meta">
+          <a class="project-link" href="project.html?id=rumahwatch" aria-label="View project details for RumahWatch">View project</a>
+        </div>
       </div>
-      <div class="project-meta">
-        <a class="project-link" href="project.html?id=rumahwatch" aria-label="View project details for RumahWatch">View project</a>
-      </div>
+      <img class="housing-preview" src="assets/images/rumahwatch-map.png" width="1220" height="500" loading="lazy" alt="RumahWatch map of the Klang Valley with pins for open affordable housing projects">
     </article>
+
+    <div class="project-list project-gallery">
+      <article>
+        <div class="project-image">
+          <img src="assets/images/insurance-chatbot-demo.webp" width="1004" height="391" loading="lazy" alt="Simulated car insurance conversation showing the customer's quotation request and the chatbot's suggested reply for an agent to review">
+        </div>
+        <h4>Insurance Customer Service Chatbot</h4>
+        <p>Supports customers in English and Malay, from quotation generation to car insurance renewals to payments. It achieved 90% acceptance in testing with customer service staff.</p>
+        <a class="project-link" href="project.html?id=ai-chatbot" aria-label="View project details for Insurance Customer Service Chatbot">View project</a>
+      </article>
+
+      <article>
+        <div class="project-image">
+          <img src="assets/images/malaysian-vehicle-grant-example.jpg" width="823" height="584" loading="lazy" alt="Sample Malaysian Vehicle Ownership Certificate with identifying details redacted">
+        </div>
+        <h4>Vehicle Ownership Certificate (VOC) OCR</h4>
+        <p>Extracts structured fields from Malaysian vehicle grant documents, including the plate number, make and model, and chassis number.</p>
+        <a class="project-link" href="project.html?id=vehicle-registration-ocr" aria-label="View project details for Vehicle Ownership Certificate (VOC) OCR">View project</a>
+      </article>
+
+      <article>
+        <div class="project-image">
+          <img src="assets/images/mykad-ghost-photo-sample.jpg" width="812" height="505" loading="lazy" alt="Sample MyKad with boxes marking the small ghost photo and the main photo">
+        </div>
+        <h4>MyKad Ghost Photo Face Match</h4>
+        <p>Checks that the faded hologram ghost photo on a Malaysian ID card shows the same person as the main photo, to catch swapped photos during eKYC.</p>
+        <p class="tags">PyTorch · MagFace · VGG-style CNN · face verification</p>
+        <a class="project-link" href="project.html?id=ghost-photo-face-match" aria-label="View project details for MyKad Ghost Photo Face Match">View project</a>
+      </article>
+
+      <article>
+        <div class="project-image">
+          <img src="assets/images/microprint-crop-example.jpg" width="1600" height="659" loading="lazy" alt="Sample MyKad beside a close-up of the fine print between the chip and the photo">
+        </div>
+        <h4>MyKad Microprint Check and Android Demo</h4>
+        <p>Offline Android demo for MyKad microprint verification and face matching.</p>
+        <p class="tags">PyTorch · MobileNetV2 · MagFace · OpenCV SURF · Java · Android · PyTorch Mobile</p>
+        <a class="project-link" href="project.html?id=microprint-check" aria-label="View project details for MyKad Microprint Check and Android Demo">View project</a>
+      </article>
+
+      <article>
+        <div class="project-image">
+          <img src="assets/images/browser-id-text-detection.jpg" width="1100" height="700" loading="lazy" alt="Sample MyKad with red boxes around text detected in the browser">
+        </div>
+        <h4>AI Without Servers: ID Card Checks in the Browser</h4>
+        <p>Runs ID card quality checks and text detection inside the web browser, so ID photos never leave the user’s device.</p>
+        <p class="tags">TensorFlow.js · ONNX Runtime Web · OpenCV.js · CTPN</p>
+        <a class="project-link" href="project.html?id=browser-id-checks" aria-label="View project details for AI Without Servers: ID Card Checks in the Browser">View project</a>
+      </article>
+
+      <article>
+        <div class="project-image">
+          <img src="assets/images/id-segmentation-result.jpg" width="1000" height="600" loading="lazy" alt="Sample MyKad outlined in red with the surrounding table dimmed">
+        </div>
+        <h4>MyKad Auto-Capture, Segmentation and OCR</h4>
+        <p>Guides users to hold their MyKad straight, takes the photo, then automatically locates and crops the card for OCR.</p>
+        <p class="tags">Android · PyTorch Mobile · DeepLabv3+ · MobileNetV2 · OCR</p>
+        <a class="project-link" href="project.html?id=mykad-auto-capture" aria-label="View project details for MyKad Auto-Capture, Segmentation and OCR">View project</a>
+      </article>
+
+      <article>
+        <div class="project-image sample-row">
+          <img src="assets/images/image-quality-light-right.png" width="256" height="256" loading="lazy" alt="Sphere lit from the right">
+          <img src="assets/images/image-quality-light-above.png" width="256" height="256" loading="lazy" alt="Sphere lit from above">
+          <img src="assets/images/image-quality-light-left.png" width="256" height="256" loading="lazy" alt="Sphere lit from the lower left">
+        </div>
+        <h4>Image Quality Classification</h4>
+        <p>Uses a photo quality classifier to flag blur and poor exposure, and portrait relighting to explore how shadows change with light direction.</p>
+        <p class="tags">PyTorch · MobileNetV2 · OpenCV · portrait relighting</p>
+        <a class="project-link" href="project.html?id=image-quality-check" aria-label="View project details for Image Quality Classification">View project</a>
+      </article>
+
+      <article>
+        <div class="project-image sample-row">
+          <img src="assets/images/salient-text-bottle.jpg" width="720" height="720" loading="lazy" alt="Original drink bottle advertisement">
+          <img src="assets/images/salient-text-bottle-saliency.jpg" width="720" height="720" loading="lazy" alt="Predicted attention on the bottle label, price tag, and banner">
+          <img src="assets/images/salient-text-bottle-text.jpg" width="720" height="720" loading="lazy" alt="Detected text on the bottle label, price tag, and banner">
+        </div>
+        <h4>Salient Guided Text Detection in E-Commerce Images</h4>
+        <p>Dissertation for my Master’s that used visual saliency to locate text in product images. The model achieved an F1 score of 0.8474 on SalECI, and the paper appeared at IEEE ICIP 2024.</p>
+        <a class="project-link" href="project.html?id=salient-text-detection" aria-label="View project details for Salient Guided Text Detection">View project</a>
+      </article>
+
+      <article>
+        <div class="project-image">
+          <img src="assets/images/bank-statement-transactions.png" width="1440" height="650" loading="lazy" alt="Sample bank statement beside the transaction table extracted from it">
+        </div>
+        <h4>Bank Statement Analyzer</h4>
+        <p>At AI Lens, I worked on a system that extracts and validates transactions from PDF bank statements, then uses cash flow to support SME underwriting and fraud checks.</p>
+        <a class="project-link" href="project.html?id=bank-statement-analyzer" aria-label="View project details for Bank Statement Analyzer">View project</a>
+      </article>
+
+      <article>
+        <div class="project-image">
+          <img src="assets/images/gliner-extraction-example.webp" width="561" height="320" loading="lazy" alt="Illustrative extraction of the name Nora Tan from a fictional bank transfer description">
+        </div>
+        <h4>Named Entity Recognition for Bank Transactions</h4>
+        <p>I fine-tuned GLiNER on GPU to extract sender and beneficiary names from bank transactions, with Optuna tuning and MLflow experiment tracking.</p>
+        <p class="tags">GLiNER · PyTorch · Optuna · MLflow · ONNX</p>
+        <a class="project-link" href="project.html?id=gliner" aria-label="View the Named Entity Recognition for Bank Transactions project">View project</a>
+      </article>
+
+      <article>
+        <div class="project-image">
+          <img src="assets/images/music-recommender-home.png" width="1440" height="700" loading="lazy" alt="Gotchu MRS homepage with song, artist, and genre search options">
+        </div>
+        <h4>Music Recommendation with Spotify API</h4>
+        <p>Builds a music recommender using Spotify data.</p>
+        <p class="tags">Spotify API · audio features · content-based filtering</p>
+        <a class="project-link" href="project.html?id=music-recommender" aria-label="View project details for the music recommender">View project</a>
+      </article>
+    </div>
 
     <details class="project-archive">
       <summary>More projects</summary>
       <div class="project-list">
-
-        <article>
-          <h4>Insurance Customer Service Chatbot</h4>
-          <p>Supports customers in English and Malay, from quotation generation to car insurance renewals to payments. It achieved 90% acceptance in testing with customer service staff.</p>
-          <a class="project-link" href="project.html?id=ai-chatbot" aria-label="View project details for Insurance Customer Service Chatbot">View project</a>
-        </article>
-
-        <article>
-          <h4>Vehicle Ownership Certificate (VOC) OCR</h4>
-          <p>Extracts structured fields from Malaysian vehicle grant documents, including the plate number, make and model, and chassis number.</p>
-          <a class="project-link" href="project.html?id=vehicle-registration-ocr" aria-label="View project details for Vehicle Ownership Certificate (VOC) OCR">View project</a>
-        </article>
-
-        <article>
-          <h4>MyKad Ghost Photo Face Match</h4>
-          <p>Checks that the faded hologram ghost photo on a Malaysian ID card shows the same person as the main photo, to catch swapped photos during eKYC.</p>
-          <p class="tags">PyTorch · MagFace · VGG-style CNN · face verification</p>
-          <a class="project-link" href="project.html?id=ghost-photo-face-match" aria-label="View project details for MyKad Ghost Photo Face Match">View project</a>
-        </article>
-
-        <article>
-          <h4>MyKad Microprint Check and Android Demo</h4>
-          <p>Offline Android demo for MyKad microprint verification and face matching.</p>
-          <p class="tags">PyTorch · MobileNetV2 · MagFace · OpenCV SURF · Java · Android · PyTorch Mobile</p>
-          <a class="project-link" href="project.html?id=microprint-check" aria-label="View project details for MyKad Microprint Check and Android Demo">View project</a>
-        </article>
-
-        <article>
-          <h4>AI Without Servers: ID Card Checks in the Browser</h4>
-          <p>Runs ID card quality checks and text detection inside the web browser, so ID photos never leave the user’s device.</p>
-          <p class="tags">TensorFlow.js · ONNX Runtime Web · OpenCV.js · CTPN</p>
-          <a class="project-link" href="project.html?id=browser-id-checks" aria-label="View project details for AI Without Servers: ID Card Checks in the Browser">View project</a>
-        </article>
-
-        <article>
-          <h4>MyKad Auto-Capture, Segmentation and OCR</h4>
-          <p>Guides users to hold their MyKad straight, takes the photo, then automatically locates and crops the card for OCR.</p>
-          <p class="tags">Android · PyTorch Mobile · DeepLabv3+ · MobileNetV2 · OCR</p>
-          <a class="project-link" href="project.html?id=mykad-auto-capture" aria-label="View project details for MyKad Auto-Capture, Segmentation and OCR">View project</a>
-        </article>
-
-        <article>
-          <h4>Image Quality Classification</h4>
-          <p>Uses a photo quality classifier to flag blur and poor exposure, and portrait relighting to explore how shadows change with light direction.</p>
-          <p class="tags">PyTorch · MobileNetV2 · OpenCV · portrait relighting</p>
-          <a class="project-link" href="project.html?id=image-quality-check" aria-label="View project details for Image Quality Classification">View project</a>
-        </article>
-
-        <article>
-          <h4>Salient Guided Text Detection in E-Commerce Images</h4>
-          <p>Dissertation for my Master’s that used visual saliency to locate text in product images. The model achieved an F1 score of 0.8474 on SalECI, and the paper appeared at IEEE ICIP 2024.</p>
-          <a class="project-link" href="project.html?id=salient-text-detection" aria-label="View project details for Salient Guided Text Detection">View project</a>
-        </article>
-
-        <article>
-          <h4>Bank Statement Analyzer</h4>
-          <p>At AI Lens, I worked on a system that extracts and validates transactions from PDF bank statements, then uses cash flow to support SME underwriting and fraud checks.</p>
-          <a class="project-link" href="project.html?id=bank-statement-analyzer" aria-label="View project details for Bank Statement Analyzer">View project</a>
-        </article>
-
-        <article>
-          <h4>Named Entity Recognition for Bank Transactions</h4>
-          <p>I fine-tuned GLiNER on GPU to extract sender and beneficiary names from bank transactions, with Optuna tuning and MLflow experiment tracking.</p>
-          <p class="tags">GLiNER · PyTorch · Optuna · MLflow · ONNX</p>
-          <a class="project-link" href="project.html?id=gliner" aria-label="View the Named Entity Recognition for Bank Transactions project">View project</a>
-        </article>
-
         <article>
           <h4><a href="https://github.com/bebbieyin/transaction_categorization" target="_blank" rel="noopener">Transaction Categorization</a></h4>
           <p>ML model to categorize bank transactions and derive user-specific financial-health insights and advice.</p>
           <p class="tags">TF-IDF · n-grams · Linear SVM · scikit-learn</p>
-        </article>
-
-        <article>
-          <h4>Music Recommendation with Spotify API</h4>
-          <p>Builds a music recommender using Spotify data.</p>
-          <p class="tags">Spotify API · audio features · content-based filtering</p>
-          <a class="project-link" href="project.html?id=music-recommender" aria-label="View project details for the music recommender">View project</a>
         </article>
 
         <article>
