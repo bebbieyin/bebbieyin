@@ -24,6 +24,13 @@
 
   .workflow-article p + p { margin-top: 0.8rem; }
 
+  .workflow-article .article-date {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
   .workflow-article .lede {
     margin-top: 1rem;
     color: var(--muted);
@@ -92,6 +99,7 @@
     <a class="section-back" href="../index.html#blog"><span aria-hidden="true">←</span> Back to Dev Diaries</a>
     <header>
       <h1 id="article-title">How I ship code, from ClickUp to Azure</h1>
+      <p class="article-date"><time datetime="2026-12">December 2026</time></p>
       <p class="lede">When I come back to a change a month later, I want to know why I made it and which version shipped. Here’s how I do that in my <a href="../project.html?id=document-extraction">Document Info Extraction</a> project, which pulls structured data from receipts and invoices.</p>
     </header>
 
