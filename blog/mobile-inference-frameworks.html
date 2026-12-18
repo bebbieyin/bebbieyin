@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing a mobile inference framework for on-device ML — Boon Yin Yin</title>
+<meta name="description" content="How I compared ONNX Runtime, NCNN, PaddleLite and OpenCV DNN to replace PyTorch Mobile and cut the size of an on-device ID scanning SDK.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .framework-article { max-width: 46rem; margin-inline: auto; }
+
+  .framework-article h1 {
+    font-size: clamp(2.75rem, 6vw, 4.75rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .framework-article h2 {
+    margin-bottom: 0.6rem;
+    font-size: clamp(1.85rem, 4vw, 2.6rem);
+    scroll-margin-top: 1.25rem;
+  }
+
+  .framework-article h3 { margin-block: 1.4rem 0.4rem; font-size: 1.25rem; }
+
+  .framework-article p + p { margin-top: 0.8rem; }
+
+  .framework-article .article-date {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .framework-article .lede {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 1.125rem;
+  }
+
+  .framework-contents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 0.5rem;
+    margin-block: 1.6rem clamp(2.25rem, 6vw, 4rem);
+  }
+
+  .framework-contents a {
+    padding-inline: 0.6rem;
+    border: 1px solid var(--red);
+    border-radius: 999px;
+    color: var(--red);
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+
+  .framework-contents a:hover { background: var(--butter); text-decoration: underline; }
+
+  .framework-article section + section {
+    margin-top: clamp(2rem, 5vw, 3.25rem);
+    padding-top: clamp(2rem, 5vw, 3.25rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .framework-article pre {
+    margin: 0.85rem 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--butter);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .framework-article ul { margin: 0.65rem 0; padding-left: 1.25rem; }
+  .framework-article li + li { margin-top: 0.3rem; }
+
+  .framework-article table {
+    width: 100%;
+    margin-block: 1rem 1.25rem;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  .framework-article th,
+  .framework-article td {
+    padding: 0.55rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .framework-article thead th { font-family: var(--display); font-size: 1.05rem; }
+  .framework-article tbody td { color: var(--muted); }
+  .framework-article caption {
+    caption-side: bottom;
+    padding-top: 0.45rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    text-align: left;
+  }
+
+  .framework-article .table-scroll { overflow-x: auto; }
+  .framework-article td ul { margin: 0; padding-left: 1rem; }
+
+  .framework-article figure { margin-block: 1rem 1.25rem; }
+  .framework-article figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+  }
+  .framework-article figcaption {
+    padding-top: 0.45rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 30rem) {
+    .framework-article table { font-size: 0.85rem; }
+    .framework-article :is(th, td) { padding-inline: 0.35rem; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html#about">Boon Yin Yin</a>
+    <nav aria-label="Main navigation">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#blog">Dev Diaries</a>
+      <a href="../index.html#experience">Experience</a>
+      <a href="../index.html#education">Education</a>
+      <a href="../index.html#contact">Say hi</a>
+    </nav>
+  </div>
+</header>
+
+<main class="article-page" id="main" tabindex="-1">
+  <article class="framework-article" aria-labelledby="article-title">
+    <a class="section-back" href="../index.html#blog"><span aria-hidden="true">←</span> Back to Dev Diaries</a>
+    <header>
+      <h1 id="article-title">Choosing a mobile inference framework for on-device ML</h1>
+      <p class="article-date"><time datetime="2023-04">April 2023</time></p>
+      <p class="lede">I was working on an on-device ID scanning SDK for Android and iOS. Customers want their mobile apps to be as small as possible, but the AI libraries alone added 66 MB to the app, before any models. So I compared four mobile inference frameworks to find a smaller replacement for PyTorch Mobile.</p>
+    </header>
+
+    <nav class="framework-contents" aria-label="Jump to a section">
+      <a href="#problem">The problem</a>
+      <a href="#onnx-runtime">ONNX Runtime</a>
+      <a href="#ncnn">NCNN</a>
+      <a href="#paddlelite">PaddleLite</a>
+      <a href="#opencv-dnn">OpenCV DNN</a>
+      <a href="#comparison">Comparison</a>
+      <a href="#trade-offs">Trade-offs</a>
+      <a href="#takeaways">Takeaways</a>
+    </nav>
+
+    <section aria-labelledby="problem">
+      <h2 id="problem" tabindex="-1">The problem</h2>
+      <p>The SDK ran three libraries on the device.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Library</th><th scope="col">Size</th><th scope="col">Used for</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">PyTorch Mobile</th><td>45 MB</td><td>Segmentation for ID card cropping</td></tr>
+            <tr><th scope="row">OpenCV Java</th><td>17.4 MB</td><td>Image quality checks (brightness, blur, glare), feature matching, real-time scanning, card type checks</td></tr>
+            <tr><th scope="row">PaddleLite</th><td>3.8 MB</td><td>Text detection and recognition (OCR)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>PyTorch Mobile was the biggest piece. I wanted to replace it with something smaller. It also had to run any type of model, so new features could be added to the SDK later without changing frameworks again.</p>
+      <p>I tried each framework in an Android demo app.</p>
+    </section>
+
+    <section aria-labelledby="onnx-runtime">
+      <h2 id="onnx-runtime" tabindex="-1">ONNX Runtime</h2>
+      <p>ONNX is the usual “middle-man” format for moving a model between frameworks. ONNX Runtime runs models from PyTorch, TensorFlow/Keras, TFLite, scikit-learn and more.</p>
+
+      <h3>Library</h3>
+      <p>It comes in two Android packages. The full package has every operator. The mobile package is much smaller but only supports a reduced set of operators. If a model needs an operator the mobile package doesn’t have, you build a <a href="https://onnxruntime.ai/docs/build/custom.html">custom runtime</a> for that model.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col"></th><th scope="col">Full package</th><th scope="col">Mobile package</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Library size</th><td>12.2 MB</td><td>3.2 MB</td></tr>
+            <tr><th scope="row">Android API</th><td>Java / C / C++</td><td>Same as full</td></tr>
+            <tr><th scope="row">iOS API</th><td>C / C++ / Objective-C</td><td>Same as full</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The pre-built packages come from Maven and use the Java API. For the C++ API, you need a custom build.</p>
+      <pre><code>implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.14.0' // full
+// implementation 'com.microsoft.onnxruntime:onnxruntime-mobile:1.14.0' // mobile</code></pre>
+
+      <h3>Model conversion</h3>
+      <p>First, export the PyTorch model to ONNX.</p>
+      <pre><code>x = torch.rand(1, 3, 224, 224)
+torch.onnx.export(model, x, "seg.onnx", export_params=True, opset_version=12)</code></pre>
+      <p>Then quantize it. Here’s dynamic quantization. There’s also a <a href="https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/notebooks/imagenet_v2/mobilenet.ipynb">static quantization example</a>.</p>
+      <pre><code>from onnxruntime.quantization import quantize_dynamic, QuantType
+
+quantize_dynamic("seg.onnx", "seg_quant.onnx", weight_type=QuantType.QUInt8)</code></pre>
+      <p>Quantization cut the model size by roughly three quarters.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Model</th><th scope="col">Before</th><th scope="col">After</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Segmentation model (DeepLabv3+)</th><td>21 MB</td><td>5 MB</td></tr>
+            <tr><th scope="row">Pre-trained MobileNetV2</th><td>13.6 MB</td><td>3.5 MB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>For the mobile or custom package, there’s one more step: <a href="https://onnxruntime.ai/docs/performance/model-optimizations/ort-format-models.html#convert-onnx-models-to-ort-format">convert the model to ORT format</a>. The conversion also outputs the operator config you need for a custom build. The full package reads ONNX files directly.</p>
+
+      <h3>Inference</h3>
+      <p>I first checked the model in Python. I ran the same ID card image through the quantized PyTorch model and the unquantized and quantized ONNX models, then compared the segmentation masks.</p>
+      <pre><code>sess = ort.InferenceSession("seg_quant.onnx")
+input_name = sess.get_inputs()[0].name
+outputs = sess.run(None, {input_name: X.astype(np.float32)})</code></pre>
+      <figure>
+        <img src="../assets/images/mobile-inference-segmentation-masks.png" width="742" height="259" loading="lazy" alt="Three segmentation masks side by side. In each, the ID card is a yellow rectangle on a dark purple background.">
+        <figcaption>Segmentation masks for an ID card. The card is in yellow. Left to right: quantized PyTorch, unquantized ONNX, quantized ONNX.</figcaption>
+      </figure>
+      <p>On Android, the Kotlin code looks like this.</p>
+      <pre><code>val imgData = preProcess(bitmap)
+val inputName = ortSession?.inputNames?.iterator()?.next()
+val shape = longArrayOf(1, 3, 224, 224)
+val env = OrtEnvironment.getEnvironment()
+env.use {
+    val tensor = OnnxTensor.createTensor(env, imgData, shape)
+    tensor.use {
+        val output = ortSession?.run(Collections.singletonMap(inputName, tensor))
+    }
+}</code></pre>
+    </section>
+
+    <section aria-labelledby="ncnn">
+      <h2 id="ncnn" tabindex="-1">NCNN</h2>
+      <p>NCNN is a high-performance inference framework built for mobile. Tencent develops it and uses it in apps like QQ and WeChat.</p>
+      <p>With NCNN, everything runs in C++, including pre- and post-processing. The Android app calls it from Java or Kotlin through JNI. I used this <a href="https://github.com/FeiGeChuanShu/ncnn-android-yolov8/tree/main/ncnn-android-yolov8">YOLOv8 Android demo</a> as a starting point. These are the steps I followed.</p>
+
+      <h3>Step 1: Get the libraries</h3>
+      <p>I downloaded the <a href="https://github.com/Tencent/ncnn/releases">pre-built NCNN library</a> (the 20230223 Android Vulkan build) and the C++ version of OpenCV for mobile (3.4.18). Both go in the project folder, next to <code>CMakeLists.txt</code>.</p>
+
+      <h3>Step 2: Convert the model</h3>
+      <p>NCNN can’t read PyTorch models directly. You <a href="https://github.com/Tencent/ncnn/wiki/use-ncnn-with-pytorch-or-onnx">convert to ONNX first, then to NCNN</a>. The ONNX export is the same as in the <a href="#onnx-runtime">ONNX Runtime section</a>. The web tool at <a href="https://convertmodel.com">convertmodel.com</a> is a handy shortcut for the second step.</p>
+
+      <h3>Step 3: Quantize to int8 (skipped)</h3>
+      <p>NCNN has a <a href="https://github.com/Tencent/ncnn/blob/master/docs/how-to-use-and-FAQ/quantized-int8-inference.md">post-training int8 quantization guide</a>, but I didn’t do this step. The commands assume a Linux setup, and the guide doesn’t say where the tools come from or how to install them.</p>
+
+      <h3>Step 4: Write the inference code in C++</h3>
+      <p>Each Java method is backed by a C++ function. JNI matches them by name: <code>Java_</code>, then the package, class and method name. Here’s the one that closes the camera.</p>
+      <pre><code>// public native boolean closeCamera();
+JNIEXPORT jboolean JNICALL Java_com_tencent_yolov8ncnn_Yolov8Ncnn_closeCamera(JNIEnv* env, jobject thiz)
+{
+    __android_log_print(ANDROID_LOG_DEBUG, "ncnn", "closeCamera");
+
+    g_camera->close();
+
+    return JNI_TRUE;
+}</code></pre>
+
+      <h3>Step 5: Build it all with CMake</h3>
+      <p><code>CMakeLists.txt</code> points to both libraries, compiles the C++ files into one shared library and links everything together.</p>
+      <pre><code>project(yolov8ncnn)
+
+cmake_minimum_required(VERSION 3.10)
+
+# Specify OPENCV dir
+set(OpenCV_DIR ${CMAKE_SOURCE_DIR}/opencv-mobile-3.4.18-android/sdk/native/jni)
+find_package(OpenCV REQUIRED core imgproc)
+
+# Specify NCNN dir
+set(ncnn_DIR ${CMAKE_SOURCE_DIR}/ncnn-20230223-android-vulkan/${ANDROID_ABI}/lib/cmake/ncnn)
+find_package(ncnn REQUIRED)
+
+# add the lib yolov8ncnn as shared lib and add the required c++ files
+add_library(yolov8ncnn SHARED yolov8ncnn.cpp yolo.cpp ndkcamera.cpp)
+
+# link the required libraries all together under yolov8ncnn
+target_link_libraries(yolov8ncnn ncnn ${OpenCV_LIBS} camera2ndk mediandk)</code></pre>
+
+      <h3>Step 6: Expose the C++ functions to Java</h3>
+      <p>A small Java class (<code>Yolov8Ncnn.java</code>) declares the native methods and loads the shared library.</p>
+      <pre><code>public class Yolov8Ncnn
+{
+    public native boolean loadModel(AssetManager mgr, int modelid, int cpugpu);
+    public native boolean openCamera(int facing);
+    public native boolean closeCamera();
+    public native boolean setOutputWindow(Surface surface);
+
+    static {
+        System.loadLibrary("yolov8ncnn");
+    }
+}</code></pre>
+
+      <h3>Step 7: Call it from the app</h3>
+      <p>In <code>MainActivity.java</code>, the app creates the wrapper like any other Java object.</p>
+      <pre><code>public class MainActivity extends Activity implements SurfaceHolder.Callback
+{
+    public static final int REQUEST_CAMERA = 100;
+
+    private Yolov8Ncnn yolov8ncnn = new Yolov8Ncnn();
+    private int facing = 0;</code></pre>
+      <p>Then it loads the model from the app’s assets.</p>
+      <pre><code>private void reload()
+{
+    boolean ret_init = yolov8ncnn.loadModel(getAssets(), current_model, current_cpugpu);
+    if (!ret_init)
+    {
+        Log.e("MainActivity", "yolov8ncnn loadModel failed");
+    }
+}</code></pre>
+    </section>
+
+    <section aria-labelledby="paddlelite">
+      <h2 id="paddlelite" tabindex="-1">PaddleLite</h2>
+      <p>PaddleLite is part of Baidu’s open-source AI ecosystem. Models are trained in PaddlePaddle, converted with <a href="https://github.com/PaddlePaddle/X2Paddle">X2Paddle</a> and quantized with <a href="https://github.com/PaddlePaddle/PaddleSlim">PaddleSlim</a>. The current SDK already used their <a href="https://github.com/PaddlePaddle/PaddleOCR">PaddleOCR</a> toolkit for text detection and recognition.</p>
+
+      <h3>Library</h3>
+      <p>Android supports both the Java and C++ APIs. iOS supports C++ only. The <a href="https://github.com/PaddlePaddle/Paddle-Lite-Demo">PaddleLite demo apps</a> cover classification, segmentation, detection and more, in both Java and C++.</p>
+      <ul>
+        <li><strong>C++:</strong> download the arm8 library from the <a href="https://github.com/PaddlePaddle/PaddleOCR/blob/release/2.6/deploy/lite/readme.md">mobile deployment guide</a>, copy the C++ folder into the project and set the path in CMake. The demo apps can also download it for you in <code>app/build.gradle</code>.</li>
+        <li><strong>Java:</strong> add <code>PaddlePredictor.jar</code> to <code>app/libs/</code> and make sure <code>libpaddle_lite_jni.so</code> is in <code>src/main/jniLibs/</code>.</li>
+      </ul>
+
+      <h3>Model conversion</h3>
+      <p>Convert PyTorch to Paddle with <a href="https://github.com/PaddlePaddle/X2Paddle/blob/develop/docs/inference_model_convertor/pytorch2paddle.md">X2Paddle</a>. If you don’t need quantization, set <code>convert_to_lite=True</code> to get the PaddleLite model in one go.</p>
+      <pre><code>from x2paddle.convert import pytorch2paddle
+
+input_data = torch.rand(1, 3, 224, 224)
+pytorch2paddle(module=model,
+               save_dir="output/paddle_model",
+               jit_type="trace",
+               input_examples=[input_data],
+               convert_to_lite=False,
+               lite_valid_places="arm",
+               lite_model_type="naive_buffer")</code></pre>
+      <p>Then quantize with PaddleSlim. Their <a href="https://github.com/PaddlePaddle/PaddleSlim/blob/release/2.4/docs/zh_cn/api_cn/static/quant/quantization_api.rst">quantization docs</a> cover dynamic and static methods. Here’s dynamic quantization.</p>
+      <pre><code>from paddleslim.quant import quant_post_dynamic
+
+paddle.enable_static()
+quant_post_dynamic(
+    model_dir="output/paddle_model/inference_model",
+    save_model_dir="./output/quant",
+    model_filename="model.pdmodel",
+    params_filename="model.pdiparams",
+    save_model_filename="__model__",
+    save_params_filename="__params__")</code></pre>
+
+      <h3>Inference</h3>
+      <p>With the Java API, all processing is in Java. With the C++ API, you write the processing in C++ and call it from Java. The current OCR used the C++ inference code that PaddleOCR provides, with post-processing and field classification in Java.</p>
+    </section>
+
+    <section aria-labelledby="opencv-dnn">
+      <h2 id="opencv-dnn" tabindex="-1">OpenCV DNN</h2>
+      <p>OpenCV’s deep neural network module has Java and C++ APIs for mobile. Here’s the <a href="https://docs.opencv.org/4.x/d0/d6c/tutorial_dnn_android.html">official Android tutorial</a>.</p>
+      <p>It reads ONNX models directly, so a PyTorch model only needs one conversion step. If a newer model uses a layer OpenCV doesn’t support yet, you can write a <a href="https://docs.opencv.org/4.x/dc/db1/tutorial_dnn_custom_layers.html">custom layer</a>.</p>
+      <pre><code>opencv_net = cv2.dnn.readNetFromONNX(full_model_path)
+opencv_net.setInput(img1)
+out = opencv_net.forward()</code></pre>
+      <p>More examples are on the <a href="https://docs.opencv.org/4.x/d2/d58/tutorial_table_of_content_dnn.html">DNN module page</a>.</p>
+    </section>
+
+    <section aria-labelledby="comparison">
+      <h2 id="comparison" tabindex="-1">Comparison</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Framework</th><th scope="col">Maintained by</th><th scope="col">API</th><th scope="col">Library size</th><th scope="col">Conversion path</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">ONNX Runtime</th><td>Microsoft, Amazon, Facebook</td><td>Java / C++</td><td>12.2 MB full, ~3 MB mobile</td><td>PyTorch → ONNX → ORT</td></tr>
+            <tr><th scope="row">NCNN</th><td>Tencent</td><td>C++</td><td>3.7 MB</td><td>PyTorch → ONNX → NCNN</td></tr>
+            <tr><th scope="row">PaddleLite</th><td>Baidu</td><td>Java / C++</td><td>3.8 MB with OpenCV, 2.1 MB without</td><td>PyTorch → Paddle → PaddleLite</td></tr>
+            <tr><th scope="row">OpenCV DNN</th><td>Intel</td><td>Java / C++</td><td>17 MB Java, under 4 MB C++</td><td>PyTorch → ONNX</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Pros and cons</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Framework</th><th scope="col">Pros</th><th scope="col">Cons</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">ONNX Runtime</th>
+              <td><ul>
+                <li>The most universal option, with the biggest community</li>
+                <li>Clear docs</li>
+                <li>Faster than OpenCV DNN in one benchmark <a href="#ref-2">[2]</a></li>
+              </ul></td>
+              <td><ul>
+                <li>The mobile package needs a custom build for each new model</li>
+                <li>The full package is bigger</li>
+              </ul></td>
+            </tr>
+            <tr>
+              <th scope="row">NCNN</th>
+              <td><ul>
+                <li>Straightforward to integrate into the app</li>
+              </ul></td>
+              <td><ul>
+                <li>The dev environment is hard to set up</li>
+                <li>C++ only, with a lot of low-level code</li>
+                <li>The two-step conversion can hit unsupported operators</li>
+              </ul></td>
+            </tr>
+            <tr>
+              <th scope="row">PaddleLite</th>
+              <td><ul>
+                <li>Already in the current SDK for OCR</li>
+                <li>Supports Java and C++</li>
+                <li>Small, even with the Java library</li>
+                <li>Faster than NCNN and even TFLite in one comparison <a href="#ref-1">[1]</a></li>
+              </ul></td>
+              <td><ul>
+                <li>Confusing docs, with many versions of the same guide</li>
+                <li>Much of the docs are in Chinese only</li>
+              </ul></td>
+            </tr>
+            <tr>
+              <th scope="row">OpenCV DNN</th>
+              <td><ul>
+                <li>No extra library needed, since the current SDK already used OpenCV</li>
+              </ul></td>
+              <td><ul>
+                <li>May be slower, as it isn’t as optimized for inference</li>
+              </ul></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>My ratings</h3>
+      <p>These are my own scores out of five, from working with each one.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Framework</th><th scope="col">Ease of integration</th><th scope="col">Ease of maintenance</th><th scope="col">Docs</th><th scope="col">Universality</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">ONNX Runtime</th><td>3</td><td>3</td><td>5</td><td>5</td></tr>
+            <tr><th scope="row">NCNN</th><td>2</td><td>2</td><td>2</td><td>3</td></tr>
+            <tr><th scope="row">PaddleLite</th><td>5</td><td>5</td><td>4</td><td>4</td></tr>
+            <tr><th scope="row">OpenCV DNN</th><td>4</td><td>4</td><td>3</td><td>5</td></tr>
+          </tbody>
+          <caption>Ease of integration means setting up a new project: conversion, library setup and dev environment. Ease of maintenance means changing features later, such as pre- and post-processing.</caption>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="trade-offs">
+      <h2 id="trade-offs" tabindex="-1">Trade-offs</h2>
+      <p>The bigger question turned out to be which API to write against, not just which framework.</p>
+      <h3>C++ API</h3>
+      <ul>
+        <li>Less work for the mobile developers. The iOS side wouldn’t need to port algorithms from Java, only package the SDK and handle input and output.</li>
+        <li>More work on the ML side, since the processing code would be in C++.</li>
+        <li>Much smaller libraries. I estimated OpenCV plus the inference framework would come in under 5 MB on Android.</li>
+      </ul>
+      <h3>Java API</h3>
+      <ul>
+        <li>Faster development on Android.</li>
+        <li>iOS would still need someone to reimplement the algorithms.</li>
+        <li>Java libraries tend to be bigger than their C++ versions. OpenCV Java alone is 17 MB, and a <a href="https://learnopencv.com/install-opencv-on-android-tiny-and-optimized/">custom build</a> might shrink it, but I wasn’t sure by how much.</li>
+      </ul>
+      <h3>Per framework</h3>
+      <ul>
+        <li><strong>ONNX Runtime full:</strong> about 12 MB, still far smaller than 45 MB. Easy to add from Maven and update. Java API.</li>
+        <li><strong>ONNX Runtime mobile or custom:</strong> about 3 MB, but you have to build it. Java and C++ APIs.</li>
+        <li><strong>PaddleLite:</strong> the current OCR already used the C++ version. Staying on C++ meant writing segmentation inference in C++. Switching to Java meant rewriting both OCR and segmentation inference.</li>
+        <li><strong>OpenCV DNN:</strong> the Java version would keep the current code and just add the segmentation model, but it’s 17 MB. The C++ version is under 4 MB, but the quality checks and other code would need rewriting in C++.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="takeaways">
+      <h2 id="takeaways" tabindex="-1">Takeaways</h2>
+      <ul>
+        <li>Any of these frameworks would cut the library size well below PyTorch Mobile’s 45 MB.</li>
+        <li>ONNX is the common route. Three of the four frameworks take models through ONNX.</li>
+        <li>Quantization is worth doing early. It cut model size by about 75% in my tests.</li>
+        <li>Choosing an API language is also a team decision. It moves work between the ML side and the mobile developers.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="references">
+      <h2 id="references" tabindex="-1">References</h2>
+      <ul>
+        <li id="ref-1">[1] <a href="https://blog.csdn.net/minstyrain/article/details/99875738">Comparison of mobile deep learning frameworks</a> (in Chinese)</li>
+        <li id="ref-2">[2] <a href="https://towardsai.net/p/computer-vision/yolov3-cpu-inference-performance-comparison%E2%80%8A-%E2%80%8Aonnx-opencv-darknet">YOLOv3 CPU Inference Performance Comparison — ONNX, OpenCV, Darknet</a>, Towards AI</li>
+      </ul>
+      <p>Versions used: ONNX Runtime Android and Mobile 1.14.0, PaddleLite 2.10, NCNN 20230223.</p>
+    </section>
+  </article>
+</main>
+
+<footer>
+  <p>&copy; 2026 Boon Yin Yin</p>
+</footer>
+</body>
+</html>
