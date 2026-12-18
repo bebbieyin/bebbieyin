@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparing CNN backbones for face verification — Boon Yin Yin</title>
+<meta name="description" content="How I benchmarked 35 CNN backbones for size and speed, then trained five and tested them on up to 10,000 ID card face pairs.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .backbone-article { max-width: 46rem; margin-inline: auto; }
+
+  .backbone-article h1 {
+    font-size: clamp(2.75rem, 6vw, 4.75rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .backbone-article h2 {
+    margin-bottom: 0.6rem;
+    font-size: clamp(1.85rem, 4vw, 2.6rem);
+    scroll-margin-top: 1.25rem;
+  }
+
+  .backbone-article h3 { margin-block: 1.4rem 0.4rem; font-size: 1.25rem; }
+
+  .backbone-article p + p { margin-top: 0.8rem; }
+
+  .backbone-article .article-date {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .backbone-article .lede {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 1.125rem;
+  }
+
+  .backbone-contents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 0.5rem;
+    margin-block: 1.6rem clamp(2.25rem, 6vw, 4rem);
+  }
+
+  .backbone-contents a {
+    padding-inline: 0.6rem;
+    border: 1px solid var(--red);
+    border-radius: 999px;
+    color: var(--red);
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+
+  .backbone-contents a:hover { background: var(--butter); text-decoration: underline; }
+
+  .backbone-article section + section {
+    margin-top: clamp(2rem, 5vw, 3.25rem);
+    padding-top: clamp(2rem, 5vw, 3.25rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .backbone-article pre {
+    margin: 0.85rem 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--butter);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .backbone-article ul { margin: 0.65rem 0; padding-left: 1.25rem; }
+  .backbone-article li + li { margin-top: 0.3rem; }
+
+  .backbone-article table {
+    width: 100%;
+    margin-block: 1rem 1.25rem;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .backbone-article th,
+  .backbone-article td {
+    padding: 0.55rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .backbone-article thead th { font-family: var(--display); font-size: 1.05rem; }
+  .backbone-article tbody td { color: var(--muted); }
+  .backbone-article caption {
+    caption-side: bottom;
+    padding-top: 0.45rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    text-align: left;
+  }
+
+  .backbone-article .table-scroll { overflow-x: auto; }
+
+  .backbone-article figure { margin-block: 1rem 1.25rem; }
+  .backbone-article figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+  }
+  .backbone-article .diagram {
+    overflow-x: auto;
+    padding: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+  }
+  .backbone-article .diagram svg { display: block; width: 100%; min-width: 34rem; height: auto; }
+  .backbone-article figcaption {
+    padding-top: 0.45rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .backbone-article details {
+    margin-block: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+  }
+
+  .backbone-article summary { color: var(--red); font-weight: 700; cursor: pointer; }
+
+  @media (max-width: 30rem) {
+    .backbone-article table { font-size: 0.85rem; }
+    .backbone-article :is(th, td) { padding-inline: 0.35rem; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html#about">Boon Yin Yin</a>
+    <nav aria-label="Main navigation">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#blog">Dev Diaries</a>
+      <a href="../index.html#experience">Experience</a>
+      <a href="../index.html#education">Education</a>
+      <a href="../index.html#contact">Say hi</a>
+    </nav>
+  </div>
+</header>
+
+<main class="article-page" id="main" tabindex="-1">
+  <article class="backbone-article" aria-labelledby="article-title">
+    <a class="section-back" href="../index.html#blog"><span aria-hidden="true">←</span> Back to Dev Diaries</a>
+    <header>
+      <h1 id="article-title">Comparing CNN backbones for face verification</h1>
+      <p class="article-date"><time datetime="2022-03">March 2022</time></p>
+      <p class="lede">I was working on eKYC for Malaysian ID cards. A MyKad carries two images of the holder: the main colour photo and a faded hologram copy, called the ghost photo. I needed a face recognition model to check that both show the same person. Before training anything, I benchmarked 35 CNN backbones for size and speed. Then I trained five of them and tested them on up to 10,000 photo pairs.</p>
+    </header>
+
+    <nav class="backbone-contents" aria-label="Jump to a section">
+      <a href="#benchmark">Speed and size</a>
+      <a href="#training">Training</a>
+      <a href="#testing">Testing</a>
+      <a href="#results">Results</a>
+      <a href="#takeaways">Takeaways</a>
+    </nav>
+
+    <section aria-labelledby="benchmark">
+      <h2 id="benchmark" tabindex="-1">Step 1: Benchmark speed and size</h2>
+      <p>I measured 35 PyTorch backbones on my laptop CPU (Intel Core i7-8650U, 16 GB RAM). Each one took a 160 × 160 face image and output a 512-number face embedding.</p>
+      <p>For each model I recorded the parameters, size, compute (MACs, counted with <a href="https://github.com/Lyken17/pytorch-OpCounter">thop</a>) and the average time for one image over 50 runs.</p>
+      <pre><code>model.eval()
+x = torch.randn(1, 3, 160, 160)
+
+macs, params = profile(model, inputs=(x,))  # from thop
+
+times = []
+with torch.no_grad():
+    for _ in range(50):
+        start = time.time()
+        model(x)
+        times.append(time.time() - start)
+print(f"{np.mean(times):.3f} ± {np.std(times):.4f} s")</code></pre>
+      <p>I picked five to train, a mix of small mobile models and larger standard ones. For these, I also measured how long it took to load the trained weights.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Model</th><th scope="col">Parameters</th><th scope="col">Size (MB)</th><th scope="col">GMACs</th><th scope="col">Inference (s)</th><th scope="col">Load weights (s)</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">MobileNetV2</th><td>2.9M</td><td>19.35</td><td>0.16</td><td>0.187 ± 0.032</td><td>0.079 ± 0.004</td></tr>
+            <tr><th scope="row">MnasNet1_3</th><td>5.7M</td><td>32.52</td><td>0.28</td><td>0.283 ± 0.039</td><td>0.086 ± 0.008</td></tr>
+            <tr><th scope="row">ShuffleNetV2 x2.0</th><td>6.4M</td><td>53.84</td><td>0.30</td><td>0.031 ± 0.008</td><td>0.097 ± 0.005</td></tr>
+            <tr><th scope="row">DenseNet121</th><td>7.5M</td><td>116.67</td><td>1.46</td><td>0.099 ± 0.008</td><td>0.259 ± 0.006</td></tr>
+            <tr><th scope="row">ResNet50</th><td>24.6M</td><td>180.51</td><td>2.10</td><td>0.108 ± 0.016</td><td>0.153 ± 0.010</td></tr>
+          </tbody>
+          <caption>The five models I trained. Times are the average ± standard deviation on a laptop CPU.</caption>
+        </table>
+      </div>
+
+      <details>
+        <summary>All 35 models</summary>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">Model</th><th scope="col">Parameters</th><th scope="col">Size (MB)</th><th scope="col">GMACs</th><th scope="col">Inference (s)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">AlexNet</th><td>59,101,504</td><td>227.64</td><td>0.38</td><td>0.028 ± 0.0039</td></tr>
+              <tr><th scope="row">ResNet18</th><td>11,439,168</td><td>63.27</td><td>0.93</td><td>0.038 ± 0.0043</td></tr>
+              <tr><th scope="row">ResNet34</th><td>21,547,328</td><td>111.59</td><td>1.87</td><td>0.062 ± 0.0077</td></tr>
+              <tr><th scope="row">ResNet50</th><td>24,560,960</td><td>180.51</td><td>2.10</td><td>0.108 ± 0.0164</td></tr>
+              <tr><th scope="row">ResNet101</th><td>43,553,088</td><td>292.81</td><td>4.00</td><td>0.186 ± 0.0227</td></tr>
+              <tr><th scope="row">ResNet152</th><td>59,196,736</td><td>401.70</td><td>5.90</td><td>0.246 ± 0.0229</td></tr>
+              <tr><th scope="row">Wide ResNet50</th><td>67,883,328</td><td>371.36</td><td>5.83</td><td>0.237 ± 0.0163</td></tr>
+              <tr><th scope="row">Wide ResNet101</th><td>125,886,784</td><td>645.75</td><td>11.63</td><td>0.443 ± 0.0287</td></tr>
+              <tr><th scope="row">ResNeXt50</th><td>24,028,992</td><td>204.07</td><td>2.17</td><td>0.130 ± 0.0098</td></tr>
+              <tr><th scope="row">ResNeXt101</th><td>87,791,424</td><td>578.16</td><td>8.41</td><td>0.401 ± 0.0275</td></tr>
+              <tr><th scope="row">Inception v3</th><td>22,834,656</td><td>120.76</td><td>1.28</td><td>0.080 ± 0.0097</td></tr>
+              <tr><th scope="row">VGG (my own)</th><td>119,585,344</td><td>561.98</td><td>7.96</td><td>0.226 ± 0.014</td></tr>
+              <tr><th scope="row">VGG11</th><td>130,864,000</td><td>528.47</td><td>3.94</td><td>0.135 ± 0.01</td></tr>
+              <tr><th scope="row">VGG11_bn</th><td>130,869,504</td><td>557.40</td><td>3.95</td><td>0.149 ± 0.0121</td></tr>
+              <tr><th scope="row">VGG13</th><td>131,048,512</td><td>547.93</td><td>5.83</td><td>0.170 ± 0.0129</td></tr>
+              <tr><th scope="row">VGG13_bn</th><td>131,054,400</td><td>595.60</td><td>5.85</td><td>0.181 ± 0.0109</td></tr>
+              <tr><th scope="row">VGG16</th><td>136,358,208</td><td>573.26</td><td>7.96</td><td>0.206 ± 0.0222</td></tr>
+              <tr><th scope="row">VGG16_bn</th><td>136,366,656</td><td>626.03</td><td>7.97</td><td>0.211 ± 0.0153</td></tr>
+              <tr><th scope="row">VGG19</th><td>141,667,904</td><td>598.59</td><td>10.08</td><td>0.228 ± 0.0187</td></tr>
+              <tr><th scope="row">VGG19_bn</th><td>141,678,912</td><td>656.45</td><td>10.10</td><td>0.246 ± 0.0186</td></tr>
+              <tr><th scope="row">DenseNet121</th><td>7,478,656</td><td>116.67</td><td>1.46</td><td>0.099 ± 0.0079</td></tr>
+              <tr><th scope="row">DenseNet161</th><td>27,603,008</td><td>263.16</td><td>3.97</td><td>0.244 ± 0.0254</td></tr>
+              <tr><th scope="row">DenseNet169</th><td>13,336,960</td><td>153.64</td><td>1.73</td><td>0.133 ± 0.0109</td></tr>
+              <tr><th scope="row">DenseNet201</th><td>19,076,480</td><td>199.80</td><td>2.21</td><td>0.170 ± 0.0127</td></tr>
+              <tr><th scope="row">SqueezeNet1_0</th><td>998,080</td><td>20.22</td><td>0.39</td><td>0.036 ± 0.0037</td></tr>
+              <tr><th scope="row">SqueezeNet1_1</th><td>985,152</td><td>13.59</td><td>0.15</td><td>0.022 ± 0.0036</td></tr>
+              <tr><th scope="row">MnasNet0_5</th><td>1,593,384</td><td>10.77</td><td>0.06</td><td>0.116 ± 0.0161</td></tr>
+              <tr><th scope="row">MnasNet0_75</th><td>2,545,080</td><td>16.74</td><td>0.11</td><td>0.166 ± 0.0204</td></tr>
+              <tr><th scope="row">MnasNet1_0</th><td>3,758,184</td><td>22.93</td><td>0.17</td><td>0.202 ± 0.0263</td></tr>
+              <tr><th scope="row">MnasNet1_3</th><td>5,657,128</td><td>32.52</td><td>0.28</td><td>0.283 ± 0.0385</td></tr>
+              <tr><th scope="row">MobileNetV2</th><td>2,879,744</td><td>19.35</td><td>0.16</td><td>0.187 ± 0.0319</td></tr>
+              <tr><th scope="row">ShuffleNetV2 x0.5</th><td>866,592</td><td>11.57</td><td>0.02</td><td>0.032 ± 0.0080</td></tr>
+              <tr><th scope="row">ShuffleNetV2 x1.0</th><td>1,778,404</td><td>22.26</td><td>0.08</td><td>0.020 ± 0.0032</td></tr>
+              <tr><th scope="row">ShuffleNetV2 x1.5</th><td>3,003,424</td><td>33.30</td><td>0.15</td><td>0.023 ± 0.0072</td></tr>
+              <tr><th scope="row">ShuffleNetV2 x2.0</th><td>6,394,084</td><td>53.84</td><td>0.30</td><td>0.031 ± 0.0083</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section aria-labelledby="training">
+      <h2 id="training" tabindex="-1">Step 2: Train five models</h2>
+      <p>Each backbone produced a 512-number embedding, and I trained it with <a href="https://arxiv.org/abs/2103.06627">MagFace</a> loss on face images grouped by person. I trained each model for 50 epochs and saved a checkpoint after every epoch.</p>
+      <ul>
+        <li>Input resized to 160 × 160, with random rotation up to 15° for augmentation</li>
+        <li>Adam optimizer, learning rate 3e-4, weight decay 1e-6</li>
+        <li>Batch size 64</li>
+        <li>Learning rate cut by 10× at epoch 30</li>
+      </ul>
+      <p>Most models reached near-perfect training accuracy within the first five epochs. MnasNet was the odd one out. Its validation accuracy sat at 50%, no better than a coin flip, for the first 10 epochs before it jumped up.</p>
+    </section>
+
+    <section aria-labelledby="testing">
+      <h2 id="testing" tabindex="-1">Step 3: Test on bigger and bigger sets of pairs</h2>
+      <p>Each test pair was either two photos of the same person (positive) or two different people (negative). The model turns each photo into an embedding and accepts a pair as a match when the distance between the two embeddings is below a threshold.</p>
+      <p>Where to set the threshold depends on how many wrong matches you can accept. This is the false acceptance rate (FAR). For each target FAR, I used the loosest threshold that kept wrong matches below the target. Then I measured how many positive pairs passed, the true positive rate (TPR).</p>
+      <figure>
+        <div class="diagram">
+          <svg viewBox="0 0 640 392" role="img" aria-labelledby="far-diagram-title far-diagram-desc" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif">
+            <title id="far-diagram-title">How the FAR threshold works</title>
+            <desc id="far-diagram-desc">Illustration, not real data. Two curves show the distance between face embeddings. Pairs of the same person cluster at small distances on the left. Pairs of different people cluster at large distances on the right. The curves overlap a little. A vertical threshold line sits in the overlap. Pairs left of the line are accepted as a match, pairs right of it are rejected. The part of the different-people curve left of the line is wrongly accepted. The part of the same-person curve right of the line is wrongly rejected. Moving the line left makes the FAR stricter, and moving it right makes it looser.</desc>
+            <defs>
+              <marker id="far-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#6c1721"/>
+              </marker>
+            </defs>
+            <text x="600" y="18" text-anchor="end" font-size="12" font-style="italic" fill="#8a2833">Illustration, not real data</text>
+
+            <path d="M40.0,280 L40.0,275.7 L44.7,274.6 L49.3,273.2 L54.0,271.5 L58.7,269.4 L63.3,267.0 L68.0,264.2 L72.7,260.8 L77.3,257.0 L82.0,252.6 L86.7,247.6 L91.3,242.1 L96.0,235.9 L100.7,229.1 L105.3,221.8 L110.0,213.9 L114.7,205.6 L119.3,196.9 L124.0,187.9 L128.7,178.7 L133.3,169.5 L138.0,160.5 L142.7,151.7 L147.3,143.3 L152.0,135.6 L156.7,128.7 L161.3,122.6 L166.0,117.7 L170.7,113.9 L175.3,111.3 L180.0,110.1 L184.7,110.2 L189.3,111.7 L194.0,114.5 L198.7,118.6 L203.3,123.8 L208.0,130.0 L212.7,137.1 L217.3,145.0 L222.0,153.4 L226.7,162.3 L231.3,171.4 L236.0,180.6 L240.7,189.7 L245.3,198.7 L250.0,207.3 L254.7,215.6 L259.3,223.3 L264.0,230.5 L268.7,237.2 L273.3,243.2 L278.0,248.7 L282.7,253.5 L287.3,257.8 L292.0,261.5 L296.7,264.8 L301.3,267.5 L306.0,269.9 L310.7,271.8 L315.3,273.5 L320.0,274.8 L324.7,275.9 L329.3,276.8 L334.0,277.5 L338.7,278.1 L343.3,278.6 L348.0,278.9 L352.7,279.2 L357.3,279.4 L362.0,279.6 L366.7,279.7 L371.3,279.8 L376.0,279.8 L380.7,279.9 L385.3,279.9 L390.0,279.9 L394.7,280.0 L399.3,280.0 L404.0,280.0 L408.7,280.0 L413.3,280.0 L418.0,280.0 L422.7,280.0 L427.3,280.0 L432.0,280.0 L436.7,280.0 L441.3,280.0 L446.0,280.0 L450.7,280.0 L455.3,280.0 L460.0,280.0 L464.7,280.0 L469.3,280.0 L474.0,280.0 L478.7,280.0 L483.3,280.0 L488.0,280.0 L492.7,280.0 L497.3,280.0 L502.0,280.0 L506.7,280.0 L511.3,280.0 L516.0,280.0 L520.7,280.0 L525.3,280.0 L530.0,280.0 L534.7,280.0 L539.3,280.0 L544.0,280.0 L548.7,280.0 L553.3,280.0 L558.0,280.0 L562.7,280.0 L567.3,280.0 L572.0,280.0 L576.7,280.0 L581.3,280.0 L586.0,280.0 L590.7,280.0 L595.3,280.0 L600.0,280.0 L600.0,280 Z" fill="#2b6cb0" fill-opacity="0.14"/>
+            <path d="M40.0,280 L40.0,280.0 L44.7,280.0 L49.3,280.0 L54.0,280.0 L58.7,280.0 L63.3,280.0 L68.0,280.0 L72.7,280.0 L77.3,280.0 L82.0,280.0 L86.7,280.0 L91.3,280.0 L96.0,280.0 L100.7,280.0 L105.3,280.0 L110.0,280.0 L114.7,280.0 L119.3,280.0 L124.0,280.0 L128.7,280.0 L133.3,280.0 L138.0,280.0 L142.7,279.9 L147.3,279.9 L152.0,279.9 L156.7,279.9 L161.3,279.8 L166.0,279.8 L170.7,279.7 L175.3,279.7 L180.0,279.6 L184.7,279.5 L189.3,279.3 L194.0,279.2 L198.7,279.0 L203.3,278.7 L208.0,278.4 L212.7,278.0 L217.3,277.6 L222.0,277.0 L226.7,276.4 L231.3,275.7 L236.0,274.8 L240.7,273.7 L245.3,272.5 L250.0,271.1 L254.7,269.5 L259.3,267.7 L264.0,265.6 L268.7,263.2 L273.3,260.6 L278.0,257.6 L282.7,254.3 L287.3,250.7 L292.0,246.7 L296.7,242.3 L301.3,237.6 L306.0,232.5 L310.7,227.1 L315.3,221.3 L320.0,215.2 L324.7,208.8 L329.3,202.2 L334.0,195.3 L338.7,188.3 L343.3,181.2 L348.0,174.0 L352.7,166.9 L357.3,159.9 L362.0,153.0 L366.7,146.4 L371.3,140.2 L376.0,134.3 L380.7,128.9 L385.3,124.1 L390.0,119.9 L394.7,116.4 L399.3,113.6 L404.0,111.6 L408.7,110.4 L413.3,110.0 L418.0,110.4 L422.7,111.6 L427.3,113.6 L432.0,116.4 L436.7,119.9 L441.3,124.1 L446.0,128.9 L450.7,134.3 L455.3,140.2 L460.0,146.4 L464.7,153.0 L469.3,159.9 L474.0,166.9 L478.7,174.0 L483.3,181.2 L488.0,188.3 L492.7,195.3 L497.3,202.2 L502.0,208.8 L506.7,215.2 L511.3,221.3 L516.0,227.1 L520.7,232.5 L525.3,237.6 L530.0,242.3 L534.7,246.7 L539.3,250.7 L544.0,254.3 L548.7,257.6 L553.3,260.6 L558.0,263.2 L562.7,265.6 L567.3,267.7 L572.0,269.5 L576.7,271.1 L581.3,272.5 L586.0,273.7 L590.7,274.8 L595.3,275.7 L600.0,276.4 L600.0,280 Z" fill="#b82031" fill-opacity="0.14"/>
+            <path d="M286.4,280 L286.4,257.0 L289.0,259.2 L291.6,261.3 L294.2,263.1 L296.9,264.9 L299.5,266.5 L302.1,267.9 L304.7,269.3 L307.3,270.5 L309.9,271.5 L312.5,272.5 L315.1,273.4 L317.8,274.2 L320.4,274.9 L323.0,275.6 L325.6,276.1 L328.2,276.6 L330.8,277.1 L333.4,277.5 L336.1,277.8 L338.7,278.1 L341.3,278.4 L343.9,278.6 L346.5,278.8 L349.1,279.0 L351.7,279.1 L354.3,279.3 L357.0,279.4 L359.6,279.5 L362.2,279.6 L364.8,279.6 L367.4,279.7 L370.0,279.7 L372.6,279.8 L375.3,279.8 L377.9,279.8 L380.5,279.9 L383.1,279.9 L385.7,279.9 L388.3,279.9 L390.9,279.9 L393.5,280.0 L396.2,280.0 L398.8,280.0 L401.4,280.0 L404.0,280.0 L406.6,280.0 L409.2,280.0 L411.8,280.0 L414.5,280.0 L417.1,280.0 L419.7,280.0 L422.3,280.0 L424.9,280.0 L427.5,280.0 L430.1,280.0 L432.7,280.0 L435.4,280.0 L438.0,280.0 L440.6,280.0 L443.2,280.0 L445.8,280.0 L448.4,280.0 L451.0,280.0 L453.7,280.0 L456.3,280.0 L458.9,280.0 L461.5,280.0 L464.1,280.0 L466.7,280.0 L469.3,280.0 L471.9,280.0 L474.6,280.0 L477.2,280.0 L479.8,280.0 L482.4,280.0 L485.0,280.0 L487.6,280.0 L490.2,280.0 L492.9,280.0 L495.5,280.0 L498.1,280.0 L500.7,280.0 L503.3,280.0 L505.9,280.0 L508.5,280.0 L511.1,280.0 L513.8,280.0 L516.4,280.0 L519.0,280.0 L521.6,280.0 L524.2,280.0 L526.8,280.0 L529.4,280.0 L532.1,280.0 L534.7,280.0 L537.3,280.0 L539.9,280.0 L542.5,280.0 L545.1,280.0 L547.7,280.0 L550.3,280.0 L553.0,280.0 L555.6,280.0 L558.2,280.0 L560.8,280.0 L563.4,280.0 L566.0,280.0 L568.6,280.0 L571.3,280.0 L573.9,280.0 L576.5,280.0 L579.1,280.0 L581.7,280.0 L584.3,280.0 L586.9,280.0 L589.5,280.0 L592.2,280.0 L594.8,280.0 L597.4,280.0 L600.0,280.0 L600.0,280 Z" fill="#2b6cb0" fill-opacity="0.6"/>
+            <path d="M40.0,280 L40.0,280.0 L42.1,280.0 L44.1,280.0 L46.2,280.0 L48.2,280.0 L50.3,280.0 L52.3,280.0 L54.4,280.0 L56.4,280.0 L58.5,280.0 L60.5,280.0 L62.6,280.0 L64.6,280.0 L66.7,280.0 L68.7,280.0 L70.8,280.0 L72.9,280.0 L74.9,280.0 L77.0,280.0 L79.0,280.0 L81.1,280.0 L83.1,280.0 L85.2,280.0 L87.2,280.0 L89.3,280.0 L91.3,280.0 L93.4,280.0 L95.4,280.0 L97.5,280.0 L99.5,280.0 L101.6,280.0 L103.7,280.0 L105.7,280.0 L107.8,280.0 L109.8,280.0 L111.9,280.0 L113.9,280.0 L116.0,280.0 L118.0,280.0 L120.1,280.0 L122.1,280.0 L124.2,280.0 L126.2,280.0 L128.3,280.0 L130.3,280.0 L132.4,280.0 L134.5,280.0 L136.5,280.0 L138.6,280.0 L140.6,280.0 L142.7,279.9 L144.7,279.9 L146.8,279.9 L148.8,279.9 L150.9,279.9 L152.9,279.9 L155.0,279.9 L157.0,279.9 L159.1,279.9 L161.1,279.9 L163.2,279.8 L165.3,279.8 L167.3,279.8 L169.4,279.8 L171.4,279.7 L173.5,279.7 L175.5,279.7 L177.6,279.6 L179.6,279.6 L181.7,279.6 L183.7,279.5 L185.8,279.4 L187.8,279.4 L189.9,279.3 L191.9,279.3 L194.0,279.2 L196.1,279.1 L198.1,279.0 L200.2,278.9 L202.2,278.8 L204.3,278.7 L206.3,278.5 L208.4,278.4 L210.4,278.2 L212.5,278.0 L214.5,277.9 L216.6,277.7 L218.6,277.4 L220.7,277.2 L222.7,277.0 L224.8,276.7 L226.9,276.4 L228.9,276.1 L231.0,275.7 L233.0,275.4 L235.1,275.0 L237.1,274.5 L239.2,274.1 L241.2,273.6 L243.3,273.1 L245.3,272.5 L247.4,271.9 L249.4,271.3 L251.5,270.6 L253.5,269.9 L255.6,269.2 L257.7,268.4 L259.7,267.5 L261.8,266.6 L263.8,265.7 L265.9,264.7 L267.9,263.6 L270.0,262.5 L272.0,261.4 L274.1,260.1 L276.1,258.9 L278.2,257.5 L280.2,256.1 L282.3,254.6 L284.3,253.1 L286.4,251.4 L286.4,280 Z" fill="#b82031" fill-opacity="0.6"/>
+            <path d="M40.0,275.7 L42.3,275.2 L44.7,274.6 L47.0,273.9 L49.3,273.2 L51.7,272.4 L54.0,271.5 L56.3,270.5 L58.7,269.4 L61.0,268.3 L63.3,267.0 L65.7,265.6 L68.0,264.2 L70.3,262.6 L72.7,260.8 L75.0,259.0 L77.3,257.0 L79.7,254.9 L82.0,252.6 L84.3,250.2 L86.7,247.6 L89.0,244.9 L91.3,242.1 L93.7,239.1 L96.0,235.9 L98.3,232.6 L100.7,229.1 L103.0,225.5 L105.3,221.8 L107.7,217.9 L110.0,213.9 L112.3,209.8 L114.7,205.6 L117.0,201.3 L119.3,196.9 L121.7,192.4 L124.0,187.9 L126.3,183.3 L128.7,178.7 L131.0,174.1 L133.3,169.5 L135.7,165.0 L138.0,160.5 L140.3,156.0 L142.7,151.7 L145.0,147.4 L147.3,143.3 L149.7,139.4 L152.0,135.6 L154.3,132.0 L156.7,128.7 L159.0,125.5 L161.3,122.6 L163.7,120.0 L166.0,117.7 L168.3,115.6 L170.7,113.9 L173.0,112.4 L175.3,111.3 L177.7,110.5 L180.0,110.1 L182.3,110.0 L184.7,110.2 L187.0,110.8 L189.3,111.7 L191.7,113.0 L194.0,114.5 L196.3,116.4 L198.7,118.6 L201.0,121.0 L203.3,123.8 L205.7,126.7 L208.0,130.0 L210.3,133.4 L212.7,137.1 L215.0,140.9 L217.3,145.0 L219.7,149.1 L222.0,153.4 L224.3,157.8 L226.7,162.3 L229.0,166.8 L231.3,171.4 L233.7,176.0 L236.0,180.6 L238.3,185.2 L240.7,189.7 L243.0,194.2 L245.3,198.7 L247.7,203.0 L250.0,207.3 L252.3,211.5 L254.7,215.6 L257.0,219.5 L259.3,223.3 L261.7,227.0 L264.0,230.5 L266.3,233.9 L268.7,237.2 L271.0,240.3 L273.3,243.2 L275.7,246.0 L278.0,248.7 L280.3,251.2 L282.7,253.5 L285.0,255.7 L287.3,257.8 L289.7,259.7 L292.0,261.5 L294.3,263.2 L296.7,264.8 L299.0,266.2 L301.3,267.5 L303.7,268.7 L306.0,269.9 L308.3,270.9 L310.7,271.8 L313.0,272.7 L315.3,273.5 L317.7,274.2 L320.0,274.8 L322.3,275.4 L324.7,275.9 L327.0,276.4 L329.3,276.8 L331.7,277.2 L334.0,277.5 L336.3,277.8 L338.7,278.1 L341.0,278.3 L343.3,278.6 L345.7,278.7 L348.0,278.9 L350.3,279.1 L352.7,279.2 L355.0,279.3 L357.3,279.4 L359.7,279.5 L362.0,279.6 L364.3,279.6 L366.7,279.7 L369.0,279.7 L371.3,279.8 L373.7,279.8 L376.0,279.8 L378.3,279.9 L380.7,279.9 L383.0,279.9 L385.3,279.9 L387.7,279.9 L390.0,279.9 L392.3,279.9 L394.7,280.0 L397.0,280.0 L399.3,280.0 L401.7,280.0 L404.0,280.0 L406.3,280.0 L408.7,280.0 L411.0,280.0 L413.3,280.0 L415.7,280.0 L418.0,280.0 L420.3,280.0 L422.7,280.0 L425.0,280.0 L427.3,280.0 L429.7,280.0 L432.0,280.0 L434.3,280.0 L436.7,280.0 L439.0,280.0 L441.3,280.0 L443.7,280.0 L446.0,280.0 L448.3,280.0 L450.7,280.0 L453.0,280.0 L455.3,280.0 L457.7,280.0 L460.0,280.0 L462.3,280.0 L464.7,280.0 L467.0,280.0 L469.3,280.0 L471.7,280.0 L474.0,280.0 L476.3,280.0 L478.7,280.0 L481.0,280.0 L483.3,280.0 L485.7,280.0 L488.0,280.0 L490.3,280.0 L492.7,280.0 L495.0,280.0 L497.3,280.0 L499.7,280.0 L502.0,280.0 L504.3,280.0 L506.7,280.0 L509.0,280.0 L511.3,280.0 L513.7,280.0 L516.0,280.0 L518.3,280.0 L520.7,280.0 L523.0,280.0 L525.3,280.0 L527.7,280.0 L530.0,280.0 L532.3,280.0 L534.7,280.0 L537.0,280.0 L539.3,280.0 L541.7,280.0 L544.0,280.0 L546.3,280.0 L548.7,280.0 L551.0,280.0 L553.3,280.0 L555.7,280.0 L558.0,280.0 L560.3,280.0 L562.7,280.0 L565.0,280.0 L567.3,280.0 L569.7,280.0 L572.0,280.0 L574.3,280.0 L576.7,280.0 L579.0,280.0 L581.3,280.0 L583.7,280.0 L586.0,280.0 L588.3,280.0 L590.7,280.0 L593.0,280.0 L595.3,280.0 L597.7,280.0 L600.0,280.0" fill="none" stroke="#2b6cb0" stroke-width="2"/>
+            <path d="M40.0,280.0 L42.3,280.0 L44.7,280.0 L47.0,280.0 L49.3,280.0 L51.7,280.0 L54.0,280.0 L56.3,280.0 L58.7,280.0 L61.0,280.0 L63.3,280.0 L65.7,280.0 L68.0,280.0 L70.3,280.0 L72.7,280.0 L75.0,280.0 L77.3,280.0 L79.7,280.0 L82.0,280.0 L84.3,280.0 L86.7,280.0 L89.0,280.0 L91.3,280.0 L93.7,280.0 L96.0,280.0 L98.3,280.0 L100.7,280.0 L103.0,280.0 L105.3,280.0 L107.7,280.0 L110.0,280.0 L112.3,280.0 L114.7,280.0 L117.0,280.0 L119.3,280.0 L121.7,280.0 L124.0,280.0 L126.3,280.0 L128.7,280.0 L131.0,280.0 L133.3,280.0 L135.7,280.0 L138.0,280.0 L140.3,280.0 L142.7,279.9 L145.0,279.9 L147.3,279.9 L149.7,279.9 L152.0,279.9 L154.3,279.9 L156.7,279.9 L159.0,279.9 L161.3,279.8 L163.7,279.8 L166.0,279.8 L168.3,279.8 L170.7,279.7 L173.0,279.7 L175.3,279.7 L177.7,279.6 L180.0,279.6 L182.3,279.5 L184.7,279.5 L187.0,279.4 L189.3,279.3 L191.7,279.3 L194.0,279.2 L196.3,279.1 L198.7,279.0 L201.0,278.8 L203.3,278.7 L205.7,278.6 L208.0,278.4 L210.3,278.2 L212.7,278.0 L215.0,277.8 L217.3,277.6 L219.7,277.3 L222.0,277.0 L224.3,276.7 L226.7,276.4 L229.0,276.1 L231.3,275.7 L233.7,275.2 L236.0,274.8 L238.3,274.3 L240.7,273.7 L243.0,273.2 L245.3,272.5 L247.7,271.9 L250.0,271.1 L252.3,270.4 L254.7,269.5 L257.0,268.6 L259.3,267.7 L261.7,266.7 L264.0,265.6 L266.3,264.5 L268.7,263.2 L271.0,262.0 L273.3,260.6 L275.7,259.1 L278.0,257.6 L280.3,256.0 L282.7,254.3 L285.0,252.6 L287.3,250.7 L289.7,248.7 L292.0,246.7 L294.3,244.6 L296.7,242.3 L299.0,240.0 L301.3,237.6 L303.7,235.1 L306.0,232.5 L308.3,229.8 L310.7,227.1 L313.0,224.2 L315.3,221.3 L317.7,218.3 L320.0,215.2 L322.3,212.0 L324.7,208.8 L327.0,205.5 L329.3,202.2 L331.7,198.8 L334.0,195.3 L336.3,191.8 L338.7,188.3 L341.0,184.8 L343.3,181.2 L345.7,177.6 L348.0,174.0 L350.3,170.5 L352.7,166.9 L355.0,163.4 L357.3,159.9 L359.7,156.4 L362.0,153.0 L364.3,149.7 L366.7,146.4 L369.0,143.2 L371.3,140.2 L373.7,137.2 L376.0,134.3 L378.3,131.6 L380.7,128.9 L383.0,126.5 L385.3,124.1 L387.7,122.0 L390.0,119.9 L392.3,118.1 L394.7,116.4 L397.0,114.9 L399.3,113.6 L401.7,112.5 L404.0,111.6 L406.3,110.9 L408.7,110.4 L411.0,110.1 L413.3,110.0 L415.7,110.1 L418.0,110.4 L420.3,110.9 L422.7,111.6 L425.0,112.5 L427.3,113.6 L429.7,114.9 L432.0,116.4 L434.3,118.1 L436.7,119.9 L439.0,122.0 L441.3,124.1 L443.7,126.5 L446.0,128.9 L448.3,131.6 L450.7,134.3 L453.0,137.2 L455.3,140.2 L457.7,143.2 L460.0,146.4 L462.3,149.7 L464.7,153.0 L467.0,156.4 L469.3,159.9 L471.7,163.4 L474.0,166.9 L476.3,170.5 L478.7,174.0 L481.0,177.6 L483.3,181.2 L485.7,184.8 L488.0,188.3 L490.3,191.8 L492.7,195.3 L495.0,198.8 L497.3,202.2 L499.7,205.5 L502.0,208.8 L504.3,212.0 L506.7,215.2 L509.0,218.3 L511.3,221.3 L513.7,224.2 L516.0,227.1 L518.3,229.8 L520.7,232.5 L523.0,235.1 L525.3,237.6 L527.7,240.0 L530.0,242.3 L532.3,244.6 L534.7,246.7 L537.0,248.7 L539.3,250.7 L541.7,252.6 L544.0,254.3 L546.3,256.0 L548.7,257.6 L551.0,259.1 L553.3,260.6 L555.7,262.0 L558.0,263.2 L560.3,264.5 L562.7,265.6 L565.0,266.7 L567.3,267.7 L569.7,268.6 L572.0,269.5 L574.3,270.4 L576.7,271.1 L579.0,271.9 L581.3,272.5 L583.7,273.2 L586.0,273.7 L588.3,274.3 L590.7,274.8 L593.0,275.2 L595.3,275.7 L597.7,276.1 L600.0,276.4" fill="none" stroke="#b82031" stroke-width="2"/>
+
+            <text x="181.9" y="100" text-anchor="middle" font-size="15" font-weight="700" fill="#6c1721">Same person</text>
+            <text x="413.3" y="100" text-anchor="middle" font-size="15" font-weight="700" fill="#6c1721">Different people</text>
+
+            <line x1="40" y1="280" x2="600" y2="280" stroke="#8a2833" stroke-opacity="0.5" stroke-width="1"/>
+
+            <line x1="286.4" y1="72" x2="286.4" y2="288" stroke="#6c1721" stroke-width="2"/>
+            <text x="286.4" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#6c1721">Threshold</text>
+            <line x1="274.4" y1="38" x2="220.4" y2="38" stroke="#6c1721" stroke-width="1.5" marker-end="url(#far-arrow)"/>
+            <line x1="298.4" y1="38" x2="352.4" y2="38" stroke="#6c1721" stroke-width="1.5" marker-end="url(#far-arrow)"/>
+            <text x="212.4" y="43" text-anchor="end" font-size="14" fill="#6c1721">Stricter FAR</text>
+            <text x="360.4" y="43" text-anchor="start" font-size="14" fill="#6c1721">Looser FAR</text>
+
+            <rect x="262.4" y="293" width="11" height="11" rx="2" fill="#b82031" fill-opacity="0.6"/>
+            <text x="256.4" y="303" text-anchor="end" font-size="14" font-weight="700" fill="#6c1721">Wrongly accepted</text>
+            <text x="274.4" y="321" text-anchor="end" font-size="12.5" fill="#8a2833">different people let through</text>
+            <rect x="299.4" y="293" width="11" height="11" rx="2" fill="#2b6cb0" fill-opacity="0.6"/>
+            <text x="316.4" y="303" text-anchor="start" font-size="14" font-weight="700" fill="#6c1721">Wrongly rejected</text>
+            <text x="298.4" y="321" text-anchor="start" font-size="12.5" fill="#8a2833">same person turned away</text>
+
+            <text x="274.4" y="350" text-anchor="end" font-size="13" fill="#6c1721">← Accepted as a match</text>
+            <text x="298.4" y="350" text-anchor="start" font-size="13" fill="#6c1721">Rejected →</text>
+            <text x="320" y="382" text-anchor="middle" font-size="13" fill="#8a2833">Distance between the two face embeddings (smaller = more alike)</text>
+          </svg>
+        </div>
+        <figcaption>Moving the threshold left (a stricter FAR) shrinks the red area but grows the blue one. In my final test, going from FAR 1 in 100 to 1 in 10,000 cut MobileNetV2’s wrong matches to zero, while its true positive rate fell from 1.000 to 0.9949.</figcaption>
+      </figure>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Stage</th><th scope="col">Pairs</th><th scope="col">What I did</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>1,000 (498 positive, 502 negative)</td><td>Compared training and validation accuracy, and listed the top 5 checkpoints of each model at FAR 1 in 10, 1 in 100 and 1 in 1,000.</td></tr>
+            <tr><th scope="row">2</th><td>6,000 (2,959 positive, 3,041 negative)</td><td>Re-ran the comparison and looked at the pairs each model wrongly accepted.</td></tr>
+            <tr><th scope="row">3</th><td>10,000 (5,029 positive, 4,971 negative)</td><td>Compared the best checkpoint of each model, and added a stricter FAR of 1 in 10,000.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Ghost photos are faded and low-contrast, so they lose a lot of facial detail. Many of the wrongly accepted pairs had very faded or blurry photos, or people with similar glasses or headwear. Some pairs fooled several models. I’m not showing them here because they’re real people’s ID photos.</p>
+
+      <h3>A closer look at MobileNetV2 in stage 1</h3>
+      <p>For each FAR, I plotted training accuracy (blue) against validation accuracy on the stage 1 pairs (orange) for every epoch. Training accuracy shot up within the first few epochs. Validation accuracy was high from the start and stayed flat.</p>
+      <figure>
+        <img src="../assets/images/face-backbones-mobilenet-curves.png" width="1150" height="950" loading="lazy" alt="Three line charts of MobileNetV2 accuracy over 50 epochs, at FAR 1e-1, 1e-2 and 1e-3. Training accuracy rises from below 0.1 to about 1.0 within five epochs. Validation accuracy stays flat, at about 0.95 for FAR 1e-1 and close to 1.0 for the other two.">
+        <figcaption>MobileNetV2 training accuracy (blue) and validation accuracy (orange) over 50 epochs. 1e-1, 1e-2 and 1e-3 mean FAR 1 in 10, 1 in 100 and 1 in 1,000.</figcaption>
+      </figure>
+      <p>At FAR 1 in 10, validation accuracy flattened at about 95%. That’s a limit of the setting, not the model: about half the pairs are negatives, and the threshold lets 10% of them through.</p>
+      <p>Here are the top 5 checkpoints at each FAR. Epochs count from 0. Recall is the same as TPR, so I left it out.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Epoch</th><th scope="col">TPR</th><th scope="col">FPR</th><th scope="col">Precision</th><th scope="col">Accuracy</th><th scope="col">Threshold</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">27</th><td>1.000</td><td>0.0976</td><td>0.9104</td><td>0.9510</td><td>0.891</td></tr>
+            <tr><th scope="row">23</th><td>1.000</td><td>0.0978</td><td>0.9102</td><td>0.9509</td><td>0.883</td></tr>
+            <tr><th scope="row">15</th><td>1.000</td><td>0.0983</td><td>0.9099</td><td>0.9507</td><td>0.867</td></tr>
+            <tr><th scope="row">5</th><td>1.000</td><td>0.0985</td><td>0.9097</td><td>0.9506</td><td>0.828</td></tr>
+            <tr><th scope="row">25</th><td>1.000</td><td>0.0987</td><td>0.9095</td><td>0.9504</td><td>0.892</td></tr>
+          </tbody>
+          <caption>Top 5 MobileNetV2 checkpoints at FAR 1 in 10, stage 1.</caption>
+        </table>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Epoch</th><th scope="col">TPR</th><th scope="col">FPR</th><th scope="col">Precision</th><th scope="col">Accuracy</th><th scope="col">Threshold</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">28</th><td>1.000</td><td>0.0089</td><td>0.9912</td><td>0.9956</td><td>0.715</td></tr>
+            <tr><th scope="row">6</th><td>1.000</td><td>0.0089</td><td>0.9912</td><td>0.9956</td><td>0.626</td></tr>
+            <tr><th scope="row">8</th><td>1.000</td><td>0.0089</td><td>0.9912</td><td>0.9956</td><td>0.657</td></tr>
+            <tr><th scope="row">9</th><td>1.000</td><td>0.0089</td><td>0.9912</td><td>0.9956</td><td>0.630</td></tr>
+            <tr><th scope="row">10</th><td>1.000</td><td>0.0089</td><td>0.9912</td><td>0.9956</td><td>0.662</td></tr>
+          </tbody>
+          <caption>Top 5 MobileNetV2 checkpoints at FAR 1 in 100, stage 1.</caption>
+        </table>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Epoch</th><th scope="col">TPR</th><th scope="col">FPR</th><th scope="col">Precision</th><th scope="col">Accuracy</th><th scope="col">Threshold</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">28</th><td>0.9982</td><td>0.000</td><td>1.000</td><td>0.9991</td><td>0.496</td></tr>
+            <tr><th scope="row">8</th><td>0.9982</td><td>0.000</td><td>1.000</td><td>0.9991</td><td>0.517</td></tr>
+            <tr><th scope="row">9</th><td>0.9964</td><td>0.000</td><td>1.000</td><td>0.9982</td><td>0.531</td></tr>
+            <tr><th scope="row">10</th><td>0.9964</td><td>0.000</td><td>1.000</td><td>0.9982</td><td>0.549</td></tr>
+            <tr><th scope="row">6</th><td>0.9964</td><td>0.000</td><td>1.000</td><td>0.9982</td><td>0.524</td></tr>
+          </tbody>
+          <caption>Top 5 MobileNetV2 checkpoints at FAR 1 in 1,000, stage 1.</caption>
+        </table>
+      </div>
+      <p>Checkpoint 28 was among the best at both stricter settings, and it went on to be MobileNetV2’s best checkpoint in the final 10,000-pair test.</p>
+    </section>
+
+    <section aria-labelledby="results">
+      <h2 id="results" tabindex="-1">Results</h2>
+      <p>On the final 10,000 pairs, MobileNetV2 had the highest true positive rate at every FAR except the loosest one.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Model</th><th scope="col">FAR 1 in 10</th><th scope="col">FAR 1 in 100</th><th scope="col">FAR 1 in 1,000</th><th scope="col">FAR 1 in 10,000</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">MobileNetV2</th><td>1.000</td><td>1.000</td><td>0.9985</td><td>0.9949</td></tr>
+            <tr><th scope="row">MnasNet1_3</th><td>1.000</td><td>0.9972</td><td>0.9930</td><td>0.9893</td></tr>
+            <tr><th scope="row">ShuffleNetV2 x2.0</th><td>0.9986</td><td>0.9982</td><td>0.9967</td><td>0.9549</td></tr>
+            <tr><th scope="row">ResNet50</th><td>1.000</td><td>0.9982</td><td>0.9927</td><td>0.9588</td></tr>
+            <tr><th scope="row">DenseNet121</th><td>1.000</td><td>0.9982</td><td>0.9911</td><td>0.9499</td></tr>
+          </tbody>
+          <caption>True positive rate of each model’s best checkpoint on 10,000 pairs.</caption>
+        </table>
+      </div>
+      <p>At FAR 1 in 10, all five models were almost identical, at about 95% accuracy. The differences only showed up as the threshold got stricter. At 1 in 10,000, MobileNetV2 still passed 99.5% of genuine pairs, while ResNet50, ShuffleNet and DenseNet dropped to about 95–96%.</p>
+    </section>
+
+    <section aria-labelledby="takeaways">
+      <h2 id="takeaways" tabindex="-1">Takeaways</h2>
+      <ul>
+        <li>The smallest model won. MobileNetV2 has the fewest parameters of the five and was the most accurate at strict thresholds.</li>
+        <li>Low compute doesn’t mean fast on every device. On my laptop CPU, MobileNetV2 (0.16 GMACs) took 0.187 s per image, while ResNet18 (0.93 GMACs) took 0.038 s. Benchmark on the hardware you’ll actually use.</li>
+        <li>Loose thresholds hide differences. Test at the FAR you’ll use in production.</li>
+        <li>Test set size limits how strict you can measure. With about 5,000 negative pairs, a FAR of 1 in 10,000 means less than one wrong match is expected, so that column is only a rough guide.</li>
+      </ul>
+    </section>
+  </article>
+</main>
+
+<footer>
+  <p>&copy; 2026 Boon Yin Yin</p>
+</footer>
+</body>
+</html>

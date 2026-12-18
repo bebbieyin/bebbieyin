@@ -114,6 +114,41 @@
         </article>
 
         <article>
+          <h4>MyKad Ghost Photo Face Match</h4>
+          <p>Checks that the faded hologram ghost photo on a Malaysian ID card shows the same person as the main photo, to catch swapped photos during eKYC.</p>
+          <p class="tags">PyTorch · MagFace · VGG-style CNN · face verification</p>
+          <a class="project-link" href="project.html?id=ghost-photo-face-match" aria-label="View project details for MyKad Ghost Photo Face Match">View project</a>
+        </article>
+
+        <article>
+          <h4>MyKad Microprint Check and Android Demo</h4>
+          <p>Compares a MyKad’s fine-line security print with a genuine sample. At a target false acceptance rate of 1 in 1,000, 95% of genuine samples passed. A Java demo runs the microprint and face similarity checks on Android without a server.</p>
+          <p class="tags">PyTorch · MobileNetV2 · MagFace · OpenCV SURF · Java · Android · PyTorch Mobile</p>
+          <a class="project-link" href="project.html?id=microprint-check" aria-label="View project details for MyKad Microprint Check and Android Demo">View project</a>
+        </article>
+
+        <article>
+          <h4>AI Without Servers: ID Card Checks in the Browser</h4>
+          <p>Runs ID card quality checks and text detection inside the web browser, so ID photos never leave the user’s device.</p>
+          <p class="tags">TensorFlow.js · ONNX Runtime Web · OpenCV.js · CTPN</p>
+          <a class="project-link" href="project.html?id=browser-id-checks" aria-label="View project details for AI Without Servers: ID Card Checks in the Browser">View project</a>
+        </article>
+
+        <article>
+          <h4>MyKad Auto-Capture, Segmentation and OCR</h4>
+          <p>Guides users to hold their MyKad straight, takes the photo, then automatically locates and crops the card for OCR.</p>
+          <p class="tags">Android · PyTorch Mobile · DeepLabv3+ · MobileNetV2 · OCR</p>
+          <a class="project-link" href="project.html?id=mykad-auto-capture" aria-label="View project details for MyKad Auto-Capture, Segmentation and OCR">View project</a>
+        </article>
+
+        <article>
+          <h4>Image Quality Classification</h4>
+          <p>Uses a photo quality classifier to flag blur and poor exposure, and portrait relighting to explore how shadows change with light direction.</p>
+          <p class="tags">PyTorch · MobileNetV2 · OpenCV · portrait relighting</p>
+          <a class="project-link" href="project.html?id=image-quality-check" aria-label="View project details for Image Quality Classification">View project</a>
+        </article>
+
+        <article>
           <h4>Salient Guided Text Detection in E-Commerce Images</h4>
           <p>Dissertation for my Master’s that used visual saliency to locate text in product images. The model achieved an F1 score of 0.8474 on SalECI, and the paper appeared at IEEE ICIP 2024.</p>
           <a class="project-link" href="project.html?id=salient-text-detection" aria-label="View project details for Salient Guided Text Detection">View project</a>
@@ -244,6 +279,24 @@
             <li>PyTorch model</li>
             <li>ONNX</li>
             <li>On-device inference</li>
+          </ol>
+        </div>
+      </a>
+    </article>
+
+    <article>
+      <a class="writing-feature" href="blog/face-verification-backbones.html" aria-labelledby="backbones-title" aria-describedby="backbones-summary">
+        <div class="writing-copy">
+          <p class="writing-topic">Face recognition · <time datetime="2022-03">March 2022</time></p>
+          <h3 id="backbones-title">Comparing CNN backbones for face verification</h3>
+          <p id="backbones-summary">How I benchmarked 35 backbones for size and speed, then trained five and tested them on up to 10,000 ID card face pairs.</p>
+          <span class="project-link">Read article <span aria-hidden="true">→</span></span>
+        </div>
+        <div class="writing-visual" aria-hidden="true">
+          <ol>
+            <li>35 backbones benchmarked</li>
+            <li>5 models trained</li>
+            <li>MobileNetV2 picked</li>
           </ol>
         </div>
       </a>
@@ -436,11 +489,26 @@
   </section>
 
   <section id="contact" class="section contact">
-    <h2>Say hello</h2>
-    <div class="hero-links">
-      <a class="button" href="mailto:byinyin0219@gmail.com">Email me</a>
-      <a href="https://www.linkedin.com/in/bebbieyin/" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="https://github.com/bebbieyin" target="_blank" rel="noopener">GitHub</a>
+    <div class="contact-copy">
+      <h2>Say hello</h2>
+      <div class="hero-links">
+        <a class="button" href="mailto:byinyin0219@gmail.com">Email me</a>
+        <a href="https://www.linkedin.com/in/bebbieyin/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/bebbieyin" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+
+    <div class="gift">
+      <button type="button">
+        <span class="gift-message">Congrats, you made it to the bottom!</span>
+        <span class="gift-box" aria-hidden="true">
+          <span class="gift-treat-icon"></span>
+          <span class="gift-body"></span>
+          <span class="gift-lid"></span>
+        </span>
+        <span class="gift-hint">Open your gift</span>
+      </button>
+      <p class="gift-treat" role="status"></p>
     </div>
   </section>
 
@@ -449,6 +517,38 @@
 <footer>
   <p>&copy; 2026 Boon Yin Yin</p>
 </footer>
+
+<script>
+  const gifts = [
+    ["🍪", "A freshly baked cookie, just for you."],
+    ["🪴", "A little plant for your desk."],
+    ["📕", "A book for your next quiet afternoon."],
+    ["📷", "A camera for your next adventure."],
+    ["🪁", "A kite for a breezy day."],
+    ["☕", "A warm cup of coffee for your break."],
+    ["🍦", "An ice cream for a hot day."]
+  ];
+  const gift = document.querySelector(".gift");
+  const giftButton = gift.querySelector("button");
+  const giftIcon = gift.querySelector(".gift-treat-icon");
+  const giftHint = gift.querySelector(".gift-hint");
+  const giftMessage = gift.querySelector(".gift-treat");
+  let giftIndex = -1;
+
+  giftButton.addEventListener("click", () => {
+    if (giftIndex === -1) {
+      giftIndex = Math.floor(Math.random() * gifts.length);
+      gift.classList.add("is-open");
+      giftHint.textContent = "Open another gift";
+    } else {
+      const offset = 1 + Math.floor(Math.random() * (gifts.length - 1));
+      giftIndex = (giftIndex + offset) % gifts.length;
+    }
+    const [icon, message] = gifts[giftIndex];
+    giftIcon.textContent = icon;
+    giftMessage.textContent = `${message} Thanks for looking through my whole profile!`;
+  });
+</script>
 
 </body>
 </html>
