@@ -395,9 +395,10 @@
         <h1>Salient Guided Text Detection</h1>
         <p>Dissertation for my Master’s: a model that finds text in e-commerce product images by first predicting where shoppers look. It reached an F1 score of 0.8474 on the SalECI dataset and was published at IEEE ICIP 2024.</p>
         <div class="hero-links">
-          <a class="button" href="https://doi.org/10.1109/ICIP51287.2024.10647436" target="_blank" rel="noopener">Read the paper <span aria-hidden="true">↗</span></a>
+          <a class="button" href="https://drive.google.com/file/d/1Pr_UgBo5XOmB5GtvjItaIHHfzHk8NENC/view" target="_blank" rel="noopener">Read the paper (PDF) <span aria-hidden="true">↗</span></a>
           <a class="button" href="https://github.com/bebbieyin/SalientTextDet" target="_blank" rel="noopener">Open in GitHub <span aria-hidden="true">↗</span></a>
         </div>
+        <p class="detail-alt-link"><a href="https://doi.org/10.1109/ICIP51287.2024.10647436" target="_blank" rel="noopener">View on IEEE Xplore <span aria-hidden="true">↗</span></a></p>
       </div>
       <figure class="detail-media">
         <div class="media-frame">
@@ -655,6 +656,65 @@ Check prices here: https://example.com/quote/Q1042</p>
       <p><strong>Storage and deployment.</strong> The FastAPI service reads vehicle grants from Google Cloud Storage. Its payslip endpoint reads both PDFs and images from the same storage service. The API runs in a Docker container on Google Cloud Run.</p>
     </section>
   </article>
+
+  <article class="project-detail" id="image-quality-check" hidden>
+    <div class="detail-layout">
+      <div class="detail-copy">
+        <h1>Image Quality Classification</h1>
+        <p>At Innov8tif, I built a photo quality check for identity verification. The idea was to catch blur and poor exposure early so users could retake a photo before it went through the rest of the checks.</p>
+      </div>
+      <table class="results-table">
+        <thead>
+          <tr><th scope="col">Offline evaluation</th><th scope="col">Result</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Accuracy</th><td><strong>97.8%</strong></td></tr>
+          <tr><th scope="row">Correct predictions</th><td>749 of 766</td></tr>
+          <tr><th scope="row">Reported model size</th><td>About 9 MB</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="detail-method" aria-labelledby="quality-classifier-title">
+      <h2 id="quality-classifier-title">Training the quality classifier</h2>
+      <p>I trained a two-class MobileNetV2 from scratch in PyTorch. The training set had 3,068 images, with 1,534 in each class. The poor-quality examples included blurred, darkened, and over-brightened photos.</p>
+      <p>I used OpenCV to resize each photo to 224 × 224 and scaled the pixel values before passing them to the model. The model gave one verdict for the whole photo: good or poor quality.</p>
+    </section>
+
+    <section class="detail-method" aria-labelledby="quality-validation-title">
+      <h2 id="quality-validation-title">What the classifier got right and wrong</h2>
+      <p>I evaluated the saved model on 383 images per class and reviewed the photos behind both kinds of mistakes.</p>
+      <table class="results-table">
+        <caption>Predictions from the saved-model evaluation.</caption>
+        <thead>
+          <tr><th scope="col">Labeled quality</th><th scope="col">Passed check</th><th scope="col">Flagged</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Good quality</th><td>370</td><td>13</td></tr>
+          <tr><th scope="row">Poor quality</th><td>4</td><td>379</td></tr>
+        </tbody>
+      </table>
+      <p>The training notebook recorded a best validation accuracy of 94.1% during training. The reason for the gap between that result and the saved-model evaluation is unclear from the notebooks.</p>
+    </section>
+
+    <section class="detail-method" aria-labelledby="quality-relighting-title">
+      <h2 id="quality-relighting-title">Creating lighting and distortion samples</h2>
+      <p>I used OpenCV to brighten and darken the whole image. To simulate directional shadows, I ran the pretrained Deep Single-Image Portrait Relighting model with seven lighting settings on the same portrait. I also generated samples with blur, noise, and partial obstruction.</p>
+      <figure class="detail-media sample-results">
+        <div class="sample-row">
+          <img src="assets/images/image-quality-light-right.png" width="256" height="256" loading="lazy" alt="Lighting preview with the right side of a sphere illuminated">
+          <img src="assets/images/image-quality-light-above.png" width="256" height="256" loading="lazy" alt="Lighting preview with the top of a sphere illuminated">
+          <img src="assets/images/image-quality-light-left.png" width="256" height="256" loading="lazy" alt="Lighting preview with the lower-left side of a sphere illuminated">
+        </div>
+        <figcaption>Three of the seven lighting settings, shown on spheres. <a href="https://github.com/zhhoper/DPR" target="_blank" rel="noopener">See the original model and portrait examples ↗</a></figcaption>
+      </figure>
+    </section>
+
+    <section class="detail-method" aria-labelledby="quality-alignment-title">
+      <h2 id="quality-alignment-title">Straightening card photos</h2>
+      <p>I prototyped matching points on a tilted card photo to a reference image, then using those matches to warp the card flat. I also tried finding a four-corner outline with OpenCV to isolate a document from its background.</p>
+    </section>
+  </article>
   <article class="project-detail" id="gliner" hidden>
     <div class="detail-layout">
       <div class="detail-copy">
@@ -837,7 +897,12 @@ Check prices here: https://example.com/quote/Q1042</p>
 
 <script>
   const projectId = new URLSearchParams(location.search).get("id");
-  const selected = document.getElementById(projectId ?? "");
+  const projectAliases = new Map([
+    ["android-ondevice-checks", "microprint-check"],
+    ["id-card-segmentation", "mykad-auto-capture"],
+  ]);
+  const selectedId = projectAliases.get(projectId) ?? projectId;
+  const selected = document.getElementById(selectedId ?? "");
   if (selected?.classList.contains("project-detail")) {
     for (const project of document.querySelectorAll(".project-detail")) {
       project.hidden = project !== selected;
@@ -847,6 +912,19 @@ Check prices here: https://example.com/quote/Q1042</p>
   if (projectId === "ai-chatbot") {
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }
+
+  const captureDemoImage = document.getElementById("capture-demo-image");
+  const captureDemoPlay = document.getElementById("capture-demo-play");
+  const captureDemoAnimation = new URL(captureDemoImage.dataset.animationSrc, document.baseURI).href;
+  const captureDemoPreview = captureDemoImage.src;
+
+  function toggleCaptureDemo() {
+    const isPlaying = captureDemoImage.src === captureDemoAnimation;
+    captureDemoImage.src = isPlaying ? captureDemoPreview : captureDemoAnimation;
+    captureDemoPlay.textContent = isPlaying ? "Play demo" : "Stop demo";
+  }
+
+  captureDemoPlay.addEventListener("click", toggleCaptureDemo);
 
   const agentDemo = document.getElementById("chatbot-agent-demo");
   const agentPrompt = agentDemo.querySelector("#agent-demo-prompt");
