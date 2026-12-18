@@ -446,6 +446,215 @@
       <p class="sample-note">Model outputs on test images from the paper. Areas outside each prediction are dimmed. Product images are from the SalECI dataset (Jiang et al., CVPR 2022).</p>
     </section>
   </article>
+
+  <article class="project-detail" id="ai-chatbot" hidden>
+    <div class="detail-copy">
+      <h1>Insurance Customer Service Chatbot</h1>
+      <p>I led development of a bilingual chatbot that supports customers from quotation generation to car insurance renewals to payments. It achieved a <strong>90% acceptance rate</strong> in testing with customer service staff.</p>
+    </div>
+
+    <section class="detail-method agent-demo-section" id="agent-review" aria-labelledby="agent-demo-title">
+      <h2 id="agent-demo-title">Human customer service agent demo</h2>
+      <p>The customer asks about a car insurance quotation, and the chatbot drafts a reply for a human customer service agent to review. Choose <strong>Accept &amp; send</strong> to use the suggestion, or <strong>Reject &amp; write reply</strong> to compose and send your own. Either way, the final reply appears under <strong>Aina (Human CS Agent)</strong> in the sample conversation.</p>
+      <div class="agent-demo" id="chatbot-agent-demo">
+        <div class="agent-demo-header">
+          <strong>Car insurance quotation</strong>
+          <span>Simulated conversation</span>
+        </div>
+        <div class="agent-demo-workspace">
+          <div class="agent-demo-conversation">
+            <h3>Conversation</h3>
+            <div class="agent-demo-message">
+              <strong>Customer</strong>
+              <p>Hi, can you help me check the quotation for car plate ABC1234?</p>
+            </div>
+            <div class="agent-demo-message agent-demo-sent" id="agent-demo-sent" hidden>
+              <strong>Aina (Human CS Agent)</strong>
+              <p id="agent-demo-sent-text"></p>
+            </div>
+          </div>
+          <div class="agent-demo-review">
+            <div id="agent-demo-prompt">
+              <h3 id="agent-demo-suggestion-title">Suggested reply</h3>
+              <p class="agent-demo-draft" id="agent-demo-suggestion">1st Party Quotation for <strong>ABC1234</strong> has been prepared.
+
+PERODUA MYVI
+
+Check prices here: https://example.com/quote/Q1042</p>
+              <p>The template fills in each customer’s plate number, vehicle model, and quotation link.</p>
+              <div class="agent-demo-actions" id="agent-demo-actions">
+                <button class="agent-demo-button agent-demo-primary" id="agent-demo-accept" type="button">
+                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 4 4 8-8"/></svg>
+                  Accept &amp; send
+                </button>
+                <button class="agent-demo-button" id="agent-demo-reject" type="button">
+                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg>
+                  Reject &amp; write reply
+                </button>
+              </div>
+              <form class="agent-demo-form" id="agent-demo-form" hidden>
+                <label for="agent-demo-reply">Your reply</label>
+                <textarea id="agent-demo-reply" rows="3" required></textarea>
+                <button class="agent-demo-button agent-demo-primary" type="submit">Send your reply</button>
+              </form>
+            </div>
+            <p class="agent-demo-status" id="agent-demo-status" role="status"></p>
+            <button class="agent-demo-button" id="agent-demo-reset" type="button" hidden>Reset demo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-method" id="chatbot-architecture" aria-labelledby="chatbot-architecture-title">
+      <h2 id="chatbot-architecture-title">Technical architecture</h2>
+      <figure class="chatbot-architecture" aria-labelledby="chatbot-architecture-caption">
+        <figcaption id="chatbot-architecture-caption">
+          <strong>Built with Terraform and deployed on Google Cloud</strong>
+          <span>Terraform provisioned the Dialogflow CX agent, flows, pages, intents, and webhooks.</span>
+        </figcaption>
+
+        <div class="architecture-node architecture-entry">
+          <strong>Customer chat and agent console</strong>
+          <p>Customers write in English or Malay. Agents can accept a suggested reply or write their own.</p>
+        </div>
+        <div class="architecture-connection">
+          <svg aria-hidden="true" viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v20M4 6l4-4 4 4m-8 12 4 4 4-4"/></svg>
+          <span>Messages and replies</span>
+        </div>
+
+        <div class="architecture-cloud">
+          <strong>Google Cloud</strong>
+          <div class="architecture-runtime">
+            <div class="architecture-node">
+              <strong>Cloud Run · FastAPI</strong>
+              <p>Prepares the message, restores conversation state, and checks quote or purchase status. The API allows automatic replies when the route and confidence score permit it.</p>
+            </div>
+            <div class="architecture-connection architecture-exchange">
+              <svg aria-hidden="true" viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h28M6 4 2 8l4 4m20-8 4 4-4 4"/></svg>
+              <span>Message, session context, and reply</span>
+            </div>
+            <div class="architecture-node">
+              <strong>Dialogflow CX</strong>
+              <p>The Quotation and Purchase flows use the active page, matched intent, and session conditions to route the conversation and fill a reply template in the customer’s language, English or Malay.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="architecture-integrations">
+          <div class="architecture-node">
+            <strong>OpenAI and MongoDB</strong>
+            <p>Before sending messages to Dialogflow CX, FastAPI uses OpenAI to detect the language, translate English messages into Malay, and clean up Malay messages. MongoDB stores the conversation state.</p>
+          </div>
+          <div class="architecture-node">
+            <strong>Insurance backend via webhooks</strong>
+            <p>Dialogflow sends session data over HTTPS. The backend returns quote details or regenerates a quote. Returned data can populate a reply with the customer's quote link.</p>
+          </div>
+        </div>
+
+        <div class="architecture-feedback">
+          <strong>Daily refinement loop</strong>
+          <ol role="list">
+            <li><strong>Query logs</strong><p>Pull rejected replies with their conversation context.</p></li>
+            <li><strong>Validate with agents</strong><p>Meet with customer service to decide whether each disputed reply should have been accepted or rejected.</p></li>
+            <li><strong>Refine confirmed issues</strong><p>Update training phrases, routes, or reply templates.</p></li>
+            <li><strong>Test and deploy</strong><p>Test the changes and release them back to Google Cloud.</p></li>
+          </ol>
+        </div>
+      </figure>
+    </section>
+  </article>
+
+  <article class="project-detail" id="vehicle-registration-ocr" hidden>
+    <div class="detail-layout voc-detail-layout">
+      <div class="detail-copy">
+        <h1>Vehicle Ownership Certificate (VOC) OCR</h1>
+        <p>An OCR service that turns Malaysian vehicle grant documents into structured data, including the <mark>plate number</mark>, <mark>make and model</mark>, <mark>chassis number</mark>, <mark>engine number</mark>, and <mark>year of manufacture</mark>.</p>
+      </div>
+      <figure class="detail-media voc-media">
+        <div class="media-frame voc-media-frame">
+          <div class="voc-grant-scan">
+            <img src="assets/images/malaysian-vehicle-grant-example.jpg" width="823" height="584" loading="lazy" alt="Malaysian Vehicle Ownership Certificate with five numbered arrows matching the field values below">
+            <svg class="voc-field-arrows" viewBox="0 0 823 584" aria-hidden="true">
+              <defs>
+                <marker id="voc-arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+                  <path d="M0 0 10 5 0 10z" fill="currentColor"/>
+                </marker>
+              </defs>
+              <g class="voc-field-targets">
+                <rect x="393" y="117" width="78" height="24" rx="3"/>
+                <rect x="392" y="253" width="211" height="21" rx="3"/>
+                <rect x="392" y="277" width="157" height="20" rx="3"/>
+                <rect x="392" y="299" width="39" height="20" rx="3"/>
+                <rect x="458" y="385" width="36" height="20" rx="3"/>
+              </g>
+              <g class="voc-field-leaders" marker-end="url(#voc-arrowhead)">
+                <path d="M508 115 471 129"/>
+                <path d="M633 253 603 263"/>
+                <path d="M586 294 549 287"/>
+                <path d="M539 330 431 309"/>
+                <path d="M531 401 494 395"/>
+              </g>
+              <g class="voc-field-markers">
+                <circle cx="524" cy="110" r="18"/><text x="524" y="110">1</text>
+                <circle cx="651" cy="247" r="18"/><text x="651" y="247">2</text>
+                <circle cx="604" cy="298" r="18"/><text x="604" y="298">3</text>
+                <circle cx="557" cy="334" r="18"/><text x="557" y="334">4</text>
+                <circle cx="549" cy="404" r="18"/><text x="549" y="404">5</text>
+              </g>
+            </svg>
+          </div>
+          <div class="voc-values-panel">
+            <h2 class="voc-values-title" id="voc-values-title">Example extracted values</h2>
+            <ol class="voc-values" aria-labelledby="voc-values-title">
+              <li><strong>Plate number</strong><span>Redacted</span></li>
+              <li><strong>Chassis and engine numbers</strong><span>Redacted</span></li>
+              <li><strong>Make and model</strong><span>Proton Iriz 1.3L CVT</span></li>
+              <li><strong>Engine capacity</strong><span>1,332 cc</span></li>
+              <li><strong>Year of manufacture</strong><span>2018</span></li>
+            </ol>
+          </div>
+        </div>
+        <figcaption>
+          <span>Example of a Malaysian Vehicle Ownership Certificate</span>
+          <a class="project-link" href="assets/images/malaysian-vehicle-grant-example.jpg" target="_blank" rel="noopener">Open original photo ↗</a>
+        </figcaption>
+      </figure>
+    </div>
+
+    <section class="detail-method" aria-labelledby="vehicle-ocr-method-title">
+      <h2 id="vehicle-ocr-method-title">How it works</h2>
+      <figure class="ocr-flowchart" aria-labelledby="vehicle-ocr-flow-title">
+        <figcaption id="vehicle-ocr-flow-title">From registration scan to validated data</figcaption>
+        <div class="architecture-node"><strong>Read the vehicle grant from Google Cloud Storage</strong></div>
+        <svg class="ocr-flow-arrow" aria-hidden="true" viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 0v22m-4-4 4 4 4-4"/></svg>
+        <div class="architecture-node"><strong>Run Cloud Vision OCR and extract fields using keypoints and layout rules</strong></div>
+        <svg class="ocr-flow-arrow" aria-hidden="true" viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 0v22m-4-4 4 4 4-4"/></svg>
+        <div class="architecture-node ocr-flow-decision"><strong>Did the first pass find enough fields?</strong></div>
+        <svg class="ocr-flow-fork" aria-hidden="true" viewBox="0 0 100 24" preserveAspectRatio="none" fill="none" stroke="currentColor"><path vector-effect="non-scaling-stroke" d="M50 0v12H25v12m25-12h25v12"/></svg>
+        <div class="ocr-flow-branches">
+          <div class="ocr-flow-path">
+            <strong>Yes</strong>
+            <div class="architecture-node">Use the first-pass fields</div>
+          </div>
+          <div class="ocr-flow-path">
+            <strong>No</strong>
+            <div class="architecture-node"><strong>Run Google Cloud Document AI</strong><span>Use the vehicle registration extraction processor.</span></div>
+          </div>
+        </div>
+        <svg class="ocr-flow-fork" aria-hidden="true" viewBox="0 0 100 24" preserveAspectRatio="none" fill="none" stroke="currentColor"><path vector-effect="non-scaling-stroke" d="M25 0v12h50V0M50 12v12"/></svg>
+        <div class="architecture-node ocr-flow-decision"><strong>Check completeness and validate</strong><span>Normalize and check formats when enough fields are present.</span></div>
+        <svg class="ocr-flow-fork" aria-hidden="true" viewBox="0 0 100 24" preserveAspectRatio="none" fill="none" stroke="currentColor"><path vector-effect="non-scaling-stroke" d="M50 0v12H25v12m25-12h25v12"/></svg>
+        <div class="ocr-flow-branches">
+          <div class="architecture-node"><strong>Valid fields</strong><span>Return structured JSON.</span></div>
+          <div class="architecture-node"><strong>Too few or invalid fields</strong><span>Return a parse error. If fields are still missing after Document AI, poor scan quality may be the cause.</span></div>
+        </div>
+      </figure>
+      <p><strong>Rule-based first pass.</strong> Google Cloud Vision detects the text and its bounding boxes. For newer registration layouts, I used the corners of those boxes as keypoints to correct rotation, then applied layout rules to extract the fields.</p>
+      <p><strong>Keep processing costs down.</strong> The service calls a versioned Google Cloud Document AI processor only when the rule-based pass finds too few fields. The project included labeled training and test sets for the registration fields.</p>
+      <p><strong>Validate the output.</strong> The parser corrects letter and digit mix-ups in the year, removes spaces from identifier fields, and checks the formats of the year, chassis number, engine number, and engine capacity before returning JSON.</p>
+      <p><strong>Storage and deployment.</strong> The FastAPI service reads vehicle grants from Google Cloud Storage. Its payslip endpoint reads both PDFs and images from the same storage service. The API runs in a Docker container on Google Cloud Run.</p>
+    </section>
+  </article>
   <article class="project-detail" id="gliner" hidden>
     <div class="detail-layout">
       <div class="detail-copy">
@@ -635,6 +844,71 @@
     }
     document.title = `${selected.querySelector("h1").textContent} — Boon Yin Yin`;
   }
+  if (projectId === "ai-chatbot") {
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+
+  const agentDemo = document.getElementById("chatbot-agent-demo");
+  const agentPrompt = agentDemo.querySelector("#agent-demo-prompt");
+  const agentSuggestion = agentDemo.querySelector("#agent-demo-suggestion");
+  const agentSuggestionTitle = agentDemo.querySelector("#agent-demo-suggestion-title");
+  const agentActions = agentDemo.querySelector("#agent-demo-actions");
+  const agentAccept = agentDemo.querySelector("#agent-demo-accept");
+  const agentReject = agentDemo.querySelector("#agent-demo-reject");
+  const agentForm = agentDemo.querySelector("#agent-demo-form");
+  const agentReply = agentDemo.querySelector("#agent-demo-reply");
+  const agentSent = agentDemo.querySelector("#agent-demo-sent");
+  const agentSentText = agentDemo.querySelector("#agent-demo-sent-text");
+  const agentStatus = agentDemo.querySelector("#agent-demo-status");
+  const agentReset = agentDemo.querySelector("#agent-demo-reset");
+
+  function showAgentDemoReply(reply, status) {
+    agentSentText.textContent = reply;
+    agentSent.hidden = false;
+    agentPrompt.hidden = true;
+    agentStatus.textContent = status;
+    agentReset.hidden = false;
+    agentReset.focus();
+  }
+
+  function acceptAgentDemoReply() {
+    showAgentDemoReply(agentSuggestion.textContent, "Suggested reply sent in the demo.");
+  }
+
+  function rejectAgentDemoReply() {
+    agentSuggestionTitle.textContent = "Rejected suggestion";
+    agentActions.hidden = true;
+    agentForm.hidden = false;
+    agentReply.focus();
+  }
+
+  function sendCustomAgentDemoReply(event) {
+    event.preventDefault();
+    const reply = agentReply.value.trim();
+    if (!reply) {
+      agentReply.value = "";
+      agentReply.reportValidity();
+      return;
+    }
+    showAgentDemoReply(reply, "Your reply was sent in the demo.");
+  }
+
+  function resetAgentDemo() {
+    agentSuggestionTitle.textContent = "Suggested reply";
+    agentForm.reset();
+    agentForm.hidden = true;
+    agentSent.hidden = true;
+    agentStatus.textContent = "";
+    agentReset.hidden = true;
+    agentPrompt.hidden = false;
+    agentActions.hidden = false;
+    agentAccept.focus();
+  }
+
+  agentAccept.addEventListener("click", acceptAgentDemoReply);
+  agentReject.addEventListener("click", rejectAgentDemoReply);
+  agentForm.addEventListener("submit", sendCustomAgentDemoReply);
+  agentReset.addEventListener("click", resetAgentDemo);
 </script>
 </body>
 </html>
