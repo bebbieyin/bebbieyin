@@ -715,6 +715,7 @@ Check prices here: https://example.com/quote/Q1042</p>
       <p>I prototyped matching points on a tilted card photo to a reference image, then using those matches to warp the card flat. I also tried finding a four-corner outline with OpenCV to isolate a document from its background.</p>
     </section>
   </article>
+
   <article class="project-detail" id="gliner" hidden>
     <div class="detail-layout">
       <div class="detail-copy">
@@ -846,7 +847,7 @@ Check prices here: https://example.com/quote/Q1042</p>
           <p>I selected the checkpoint by validation F1 and exported it to ONNX for inference.</p>
         </section>
       </div>
-      <p class="gliner-related">See the <a href="project.html?id=bank-statement-analyzer">Bank Statement Analyzer</a> for extracted names alongside their original transaction descriptions.</p>
+      <p class="gliner-related">See the <a href="interview.html?id=bank-statement-analyzer">Bank Statement Analyzer (password required)</a> for extracted names alongside their original transaction descriptions.</p>
     </section>
 
     <section class="detail-method" aria-labelledby="gliner-choice-title">
@@ -902,6 +903,16 @@ Check prices here: https://example.com/quote/Q1042</p>
     ["id-card-segmentation", "mykad-auto-capture"],
   ]);
   const selectedId = projectAliases.get(projectId) ?? projectId;
+  const lockedProjects = [
+    "ghost-photo-face-match",
+    "microprint-check",
+    "browser-id-checks",
+    "mykad-auto-capture",
+    "bank-statement-analyzer",
+  ];
+  if (lockedProjects.includes(selectedId)) {
+    location.replace(`interview.html?id=${selectedId}`);
+  }
   const selected = document.getElementById(selectedId ?? "");
   if (selected?.classList.contains("project-detail")) {
     for (const project of document.querySelectorAll(".project-detail")) {
@@ -912,19 +923,6 @@ Check prices here: https://example.com/quote/Q1042</p>
   if (projectId === "ai-chatbot") {
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }
-
-  const captureDemoImage = document.getElementById("capture-demo-image");
-  const captureDemoPlay = document.getElementById("capture-demo-play");
-  const captureDemoAnimation = new URL(captureDemoImage.dataset.animationSrc, document.baseURI).href;
-  const captureDemoPreview = captureDemoImage.src;
-
-  function toggleCaptureDemo() {
-    const isPlaying = captureDemoImage.src === captureDemoAnimation;
-    captureDemoImage.src = isPlaying ? captureDemoPreview : captureDemoAnimation;
-    captureDemoPlay.textContent = isPlaying ? "Play demo" : "Stop demo";
-  }
-
-  captureDemoPlay.addEventListener("click", toggleCaptureDemo);
 
   const agentDemo = document.getElementById("chatbot-agent-demo");
   const agentPrompt = agentDemo.querySelector("#agent-demo-prompt");
