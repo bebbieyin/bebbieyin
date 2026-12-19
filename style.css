@@ -1485,7 +1485,7 @@ main > section:not(#projects) {
 .staticrypt-form {
   max-width: none;
   padding: clamp(1.5rem, 6vw, 2.5rem);
-  background: var(--butter);
+  background: var(--sky);
   border: 1px solid var(--line);
   border-radius: 1.15rem;
   box-shadow: none;
