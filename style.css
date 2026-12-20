@@ -1505,11 +1505,12 @@ main > section:not(#projects) {
 
 .staticrypt-password-container {
   background: var(--bg);
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 0.65rem;
 }
 
 .staticrypt-form input:is([type="password"], [type="text"]) {
+  background: transparent;
   color: var(--text);
   font-family: inherit;
 }
@@ -1517,28 +1518,38 @@ main > section:not(#projects) {
 .staticrypt-form input::placeholder { color: var(--muted); }
 .staticrypt-toggle-password-visibility { box-sizing: content-box; }
 
-.staticrypt-form .staticrypt-decrypt-button {
-  background: var(--red);
+.staticrypt-form .staticrypt-decrypt-button,
+.staticrypt-contact {
+  min-height: 3rem;
+  padding: 0.6rem 1rem;
   border-radius: 999px;
-  color: var(--bg);
   font: inherit;
   font-weight: 600;
+  line-height: 1.35;
+}
+
+.staticrypt-form .staticrypt-decrypt-button {
+  background: var(--red);
+  color: var(--bg);
   text-transform: none;
 }
 
 .staticrypt-contact {
-  display: block;
-  margin-top: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.875rem;
   background: transparent;
   border: 1px solid var(--red);
   color: var(--red);
-  font-weight: 600;
+  text-decoration: none;
 }
 
 .staticrypt-contact:hover { background: var(--bg); }
 
 .staticrypt-password-container:focus-within,
-.staticrypt-form .staticrypt-decrypt-button:focus-visible {
+.staticrypt-form .staticrypt-decrypt-button:focus-visible,
+.staticrypt-contact:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 3px;
 }
