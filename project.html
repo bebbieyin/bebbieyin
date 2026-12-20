@@ -847,7 +847,7 @@ Check prices here: https://example.com/quote/Q1042</p>
           <p>I selected the checkpoint by validation F1 and exported it to ONNX for inference.</p>
         </section>
       </div>
-      <p class="gliner-related">See the <a href="interview.html?id=bank-statement-analyzer">Bank Statement Analyzer (contact to view project)</a> for extracted names alongside their original transaction descriptions.</p>
+      <p class="gliner-related">See the <a href="project-access.html?id=bank-statement-analyzer">Bank Statement Analyzer (contact to view project)</a> for extracted names alongside their original transaction descriptions.</p>
     </section>
 
     <section class="detail-method" aria-labelledby="gliner-choice-title">
@@ -911,7 +911,7 @@ Check prices here: https://example.com/quote/Q1042</p>
     "bank-statement-analyzer",
   ];
   if (lockedProjects.includes(selectedId)) {
-    location.replace(`interview.html?id=${selectedId}`);
+    location.replace(`project-access.html?id=${selectedId}`);
   }
   const selected = document.getElementById(selectedId ?? "");
   if (selected?.classList.contains("project-detail")) {
