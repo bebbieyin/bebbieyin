@@ -1526,6 +1526,17 @@ main > section:not(#projects) {
   text-transform: none;
 }
 
+.staticrypt-contact {
+  display: block;
+  margin-top: 0.65rem;
+  background: transparent;
+  border: 1px solid var(--red);
+  color: var(--red);
+  font-weight: 600;
+}
+
+.staticrypt-contact:hover { background: var(--bg); }
+
 .staticrypt-password-container:focus-within,
 .staticrypt-form .staticrypt-decrypt-button:focus-visible {
   outline: 2px solid var(--text);
