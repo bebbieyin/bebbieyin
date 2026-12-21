@@ -266,62 +266,13 @@
   </section>
 
   <section id="blog" class="section" aria-labelledby="blog-title">
-    <h2 id="blog-title">Dev Diaries</h2>
-    <p class="writing-intro">Things I’ve learned along the way.</p>
-
-    <article>
-      <a class="writing-feature" href="blog/chatbot-scaffolding.html" aria-labelledby="scaffolding-title" aria-describedby="scaffolding-summary">
-        <div class="writing-copy">
-          <p class="writing-topic">AI engineering · <time datetime="2026-12">December 2026</time></p>
-          <h3 id="scaffolding-title">Chatbot Scaffolding</h3>
-          <p id="scaffolding-summary">How each chatbot runs on a shared engine and starts from a starter template, with every layer versioned so upgrades are traceable and deliberate.</p>
-          <span class="project-link"><span aria-hidden="true">🔒</span>&nbsp; Contact to read article</span>
-        </div>
-        <div class="writing-visual" aria-hidden="true">
-          <ol>
-            <li>Shared core</li>
-            <li>Starter template</li>
-            <li>Business bot</li>
-          </ol>
-        </div>
-      </a>
-    </article>
-
-    <article>
-      <a class="writing-feature" href="blog/ai-project-onboarding-guardrails.html" aria-labelledby="onboarding-title" aria-describedby="onboarding-summary">
-        <div class="writing-copy">
-          <p class="writing-topic">AI governance · <time datetime="2026-12">December 2026</time></p>
-          <h3 id="onboarding-title">Onboarding AI projects with guardrails built in</h3>
-          <p id="onboarding-summary">How every new AI project gets the same setup from one file, one command and one pipeline, with spending limits and content checks from day one.</p>
-          <span class="project-link"><span aria-hidden="true">🔒</span>&nbsp; Contact to read article</span>
-        </div>
-        <div class="writing-visual" aria-hidden="true">
-          <ol>
-            <li>One project file</li>
-            <li>Automated setup</li>
-            <li>Governed AI endpoint</li>
-          </ol>
-        </div>
-      </a>
-    </article>
-
-    <article>
-      <a class="writing-feature" href="blog/how-i-ship-code.html" aria-labelledby="ship-code-title" aria-describedby="ship-code-summary">
-        <div class="writing-copy">
-          <p class="writing-topic">Best Practices · <time datetime="2026-12">December 2026</time></p>
-          <h3 id="ship-code-title">How I ship code, from ticket creation to prod</h3>
-          <p id="ship-code-summary">My workflow for linking tasks to code, checking pull requests, and verifying what reached production.</p>
-          <span class="project-link">Read article <span aria-hidden="true">→</span></span>
-        </div>
-        <div class="writing-visual" aria-hidden="true">
-          <ol>
-            <li>ClickUp task</li>
-            <li>Pull request and CI</li>
-            <li>Release and deployment</li>
-          </ol>
-        </div>
-      </a>
-    </article>
+    <div class="writing-heading">
+      <div>
+        <h2 id="blog-title">Dev Diaries</h2>
+        <p class="writing-intro">What I've learned along the way</p>
+      </div>
+      <a class="project-link" href="blog/index.html">View all posts <span aria-hidden="true">→</span></a>
+    </div>
 
     <article>
       <a class="writing-feature" href="blog/ai-as-a-service.html" aria-labelledby="aiaas-title" aria-describedby="aiaas-summary">
@@ -341,41 +292,26 @@
       </a>
     </article>
 
-    <article>
-      <a class="writing-feature" href="blog/mobile-inference-frameworks.html" aria-labelledby="mobile-inference-title" aria-describedby="mobile-inference-summary">
-        <div class="writing-copy">
-          <p class="writing-topic">Edge AI · <time datetime="2023-04">April 2023</time></p>
-          <h3 id="mobile-inference-title">Choosing a mobile inference framework for on-device ML</h3>
-          <p id="mobile-inference-summary">How I compared ONNX Runtime, NCNN, PaddleLite and OpenCV DNN to replace a 45 MB PyTorch Mobile library.</p>
-          <span class="project-link">Read article <span aria-hidden="true">→</span></span>
-        </div>
-        <div class="writing-visual" aria-hidden="true">
-          <ol>
-            <li>PyTorch model</li>
-            <li>ONNX</li>
-            <li>On-device inference</li>
-          </ol>
-        </div>
-      </a>
-    </article>
-
-    <article>
-      <a class="writing-feature" href="blog/face-verification-backbones.html" aria-labelledby="backbones-title" aria-describedby="backbones-summary">
-        <div class="writing-copy">
-          <p class="writing-topic">Experiments · <time datetime="2022-03">March 2022</time></p>
-          <h3 id="backbones-title">Comparing CNN backbones for face verification</h3>
-          <p id="backbones-summary">How I benchmarked 35 backbones for size and speed, then trained five and tested them on up to 10,000 ID card face pairs.</p>
-          <span class="project-link">Read article <span aria-hidden="true">→</span></span>
-        </div>
-        <div class="writing-visual" aria-hidden="true">
-          <ol>
-            <li>35 backbones benchmarked</li>
-            <li>5 models trained</li>
-            <li>MobileNetV2 picked</li>
-          </ol>
-        </div>
-      </a>
-    </article>
+    <ul class="writing-list" role="list" aria-label="Recent posts">
+      <li>
+        <a class="writing-row" href="blog/chatbot-scaffolding.html">
+          <span>
+            <span class="writing-row-title">Chatbot Scaffolding</span>
+            <span class="writing-row-meta">AI engineering · <time datetime="2026-12">Dec 2026</time></span>
+          </span>
+          <span class="writing-row-access"><span aria-hidden="true">🔒</span> Contact to read</span>
+        </a>
+      </li>
+      <li>
+        <a class="writing-row" href="blog/ai-project-onboarding-guardrails.html">
+          <span>
+            <span class="writing-row-title">Onboarding AI projects with guardrails built in</span>
+            <span class="writing-row-meta">AI governance · <time datetime="2026-12">Dec 2026</time></span>
+          </span>
+          <span class="writing-row-access"><span aria-hidden="true">🔒</span> Contact to read</span>
+        </a>
+      </li>
+    </ul>
   </section>
 
   <section id="experience" class="section">
